@@ -1,0 +1,206 @@
+<?php
+// Setup situs Anugerah Store. Aman dijalankan berulang.
+// Ganti nilai berikut sebelum dipakai sungguhan.
+$WA = '6281234567890';          // nomor WhatsApp toko (tanpa +)
+$NAMA = 'Anugerah Store';        // nama toko sementara
+
+require_once '/wordpress/wp-load.php';
+if (!class_exists('WC_Product_Simple')) { echo 'WooCommerce belum aktif'; return; }
+kses_remove_filters();                       // konten halaman memuat <svg>
+delete_user_meta(1, '_woocommerce_persistent_cart_1'); // keranjang sisa pengujian
+global $wpdb; $wpdb->query("DELETE FROM {$wpdb->prefix}woocommerce_sessions");
+
+// Tema aktif: Blocksy (tema buatan sendiri 'anugerah-store' disimpan sebagai cadangan)
+require_once ABSPATH . 'wp-admin/includes/plugin.php';
+if (!is_plugin_active('blocksy-companion/blocksy-companion.php')) { activate_plugin('blocksy-companion/blocksy-companion.php'); }
+switch_theme('anugerah-blocksy');
+update_option('ak_wa', $WA);
+update_option('permalink_structure', '/%postname%/');
+update_option('blogname', $NAMA);
+update_option('blogdescription', 'Alkitab, buku rohani, perhiasan, dan merchandise untuk keluarga Kristen');
+update_option('timezone_string', 'Asia/Jakarta');
+update_option('woocommerce_currency', 'IDR');
+update_option('woocommerce_price_num_decimals', '0');
+update_option('woocommerce_default_country', 'ID');
+update_option('woocommerce_onboarding_profile', ['skipped' => true]);
+update_option('woocommerce_coming_soon', 'no');
+
+// Bersihkan sisa contoh sebelumnya (produk gorengan dan kategorinya)
+$old = get_posts(['post_type' => 'product', 'post_status' => 'any', 'numberposts' => -1,
+    'meta_query' => [['key' => '_sku', 'value' => 'GRG-', 'compare' => 'LIKE']]]);
+foreach ($old as $o) wp_delete_post($o->ID, true);
+foreach (['Klasik', 'Isi & Crispy', 'Manis', 'Paket Hemat'] as $n) {
+    $t = term_exists($n, 'product_cat'); if ($t) wp_delete_term((int)$t['term_id'], 'product_cat');
+}
+foreach ([get_page_by_path('sample-page'), get_page_by_path('hello-world', OBJECT, 'post')] as $p) {
+    if ($p) wp_delete_post($p->ID, true);
+}
+
+// ---------- Beranda ----------
+$kat = [['Alkitab','alkitab'],['Buku Rohani','buku-rohani'],['Perhiasan Rohani','perhiasan-rohani'],['Merchandise','merchandise'],['Dekorasi Rumah','dekorasi-rumah'],['Paket Hadiah','paket-hadiah']];
+$ikon = function_exists('ak_icons') ? ak_icons() : [];
+$tiles = '';
+foreach ($kat as [$n, $slug]) {
+    $t = get_term_by('slug', $slug, 'product_cat');
+    $jml = $t ? (int)$t->count : 0;
+    $path = $ikon[$n] ?? '';
+    $tiles .= '<a class="ak-tile" href="/product-category/' . $slug . '/"><span class="ak-tile__img" style="color:#c9c4ba"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $path . '"/></svg></span><span class="ak-tile__label"><strong>' . $n . '</strong><small>' . $jml . ' Produk</small></span></a>';
+}
+$ic = function ($d) { return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $d . '"/></svg>'; };
+$tile = [
+    ['Alkitab', 'alkitab', 'linear-gradient(135deg,#efe8d8,#d6c9a8)', $ikon['Alkitab'] ?? ''],
+    ['Perhiasan', 'perhiasan-rohani', 'linear-gradient(135deg,#eee6e2,#d6c6c0)', $ikon['Perhiasan Rohani'] ?? ''],
+    ['Merchandise', 'merchandise', 'linear-gradient(135deg,#e5eae7,#c9d6cf)', $ikon['Merchandise'] ?? ''],
+    ['Hadiah', 'paket-hadiah', 'linear-gradient(135deg,#f1e6d9,#dfc7a8)', $ikon['Paket Hadiah'] ?? ''],
+];
+$hero4 = '';
+foreach ($tile as [$n, $slug, $bg, $path]) {
+    $hero4 .= '<a class="ak-ht" href="/product-category/' . $slug . '/" style="background:' . $bg . '"><i class="ak-ht__ico">' . $ic($path) . '</i><span>' . $n . '</span></a>';
+}
+// Ilustrasi banner (vektor): matahari terbit, bukit, dan salib. Ganti dengan foto lewat editor kapan saja.
+$scene = '<svg class="ak-scene" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6da"/><stop offset=".7" stop-color="#f6e7c4"/><stop offset="1" stop-color="#f3d9a0"/></linearGradient><radialGradient id="sn" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="#fbe9b8" stop-opacity=".85"/><stop offset="1" stop-color="#fbe9b8" stop-opacity="0"/></radialGradient></defs><rect width="600" height="600" fill="url(#sk)"/><circle cx="300" cy="330" r="300" fill="url(#sn)"/><g fill="#fff" opacity=".22"><path d="M300 330L120 0h70z"/><path d="M300 330L250 0h60z"/><path d="M300 330L380 0h60z"/><path d="M300 330L520 0h70z"/><path d="M300 330L0 150v70z"/><path d="M300 330L600 180v70z"/></g><path d="M0 430Q130 380 260 420T600 400V600H0z" fill="#d9c9a2"/><path d="M0 480Q170 430 340 470T600 450V600H0z" fill="#b9a67a"/><path d="M0 540Q200 500 400 530T600 520V600H0z" fill="#8f7d58"/><g fill="#4a402b"><rect x="292" y="262" width="16" height="190" rx="2"/><rect x="256" y="300" width="88" height="15" rx="2"/></g></svg>';
+
+$beranda = <<<HTML
+<!-- wp:columns {"isStackedOnMobile":true,"className":"ak-banner","style":{"spacing":{"blockGap":{"top":"0","left":"0"}}},"align":"full"} -->
+<div class="wp-block-columns alignfull is-layout-flex ak-banner">
+<!-- wp:column {"className":"ak-banner__text"} --><div class="wp-block-column ak-banner__text"><!-- wp:heading --><h2 class="wp-block-heading">Perlengkapan rohani</h2><!-- /wp:heading --><!-- wp:paragraph {"className":"ak-lead"} --><p class="ak-lead">Alkitab, buku renungan, perhiasan, merchandise, dan paket hadiah untuk keluarga Kristen.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><span class="ak-hl">Pesanan masuk sebelum jam 14.00 dikemas pada hari yang sama.</span></p><!-- /wp:paragraph --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"backgroundColor":"gold","textColor":"white"} --><div class="wp-block-button"><a class="wp-block-button__link has-white-color has-gold-background-color has-text-color has-background wp-element-button" href="/shop/">Belanja sekarang</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:paragraph {"className":"ak-contact"} --><p class="ak-contact">WhatsApp 0812 3456 7890 &middot; setiap hari 08.00 - 20.00</p><!-- /wp:paragraph --></div><!-- /wp:column -->
+<!-- wp:column {"className":"ak-banner__art"} --><div class="wp-block-column ak-banner__art"><!-- wp:html -->{$scene}<!-- /wp:html --></div><!-- /wp:column -->
+</div>
+<!-- /wp:columns -->
+
+<!-- wp:group {"style":{"spacing":{"padding":{"left":"1.25rem","right":"1.25rem"}}},"layout":{"type":"constrained","contentSize":"1080px"}} -->
+<div class="wp-block-group" style="padding-left:1.25rem;padding-right:1.25rem">
+<!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title">Renungan Harian</h3><!-- /wp:heading -->
+<!-- wp:shortcode -->[renungan_harian]<!-- /wp:shortcode -->
+
+<!-- wp:html --><div class="ak-hero-tiles">{$hero4}</div><!-- /wp:html -->
+
+
+<!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title">Produk Pilihan</h3><!-- /wp:heading -->
+<!-- wp:shortcode -->[products limit="8" columns="4" visibility="featured"]<!-- /wp:shortcode -->
+
+<!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title">Sedang Diskon</h3><!-- /wp:heading -->
+<!-- wp:shortcode -->[products limit="4" columns="4" on_sale="true"]<!-- /wp:shortcode -->
+
+<!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title">Telusuri Kategori</h3><!-- /wp:heading -->
+<!-- wp:html --><div class="ak-cats">{$tiles}</div><!-- /wp:html -->
+</div>
+<!-- /wp:group -->
+HTML;
+
+$home = get_page_by_path('beranda');
+$args = ['post_title' => 'Beranda', 'post_name' => 'beranda', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => $beranda];
+if ($home) { $args['ID'] = $home->ID; wp_update_post($args); $home_id = $home->ID; }
+else { $home_id = wp_insert_post($args); }
+update_option('show_on_front', 'page');
+update_option('page_on_front', $home_id);
+$shop = get_page_by_path('shop');
+if ($shop) { wp_update_post(['ID' => $shop->ID, 'post_title' => 'Toko']); update_option('woocommerce_shop_page_id', $shop->ID); }
+
+// ---------- Halaman pendukung (isi contoh, ganti dengan data toko sebenarnya) ----------
+$halaman = [
+ 'tentang-kami' => ['Tentang Kami', '<!-- wp:paragraph --><p>Anugerah Store menyediakan Alkitab, buku rohani, perhiasan, merchandise, dan paket hadiah untuk keluarga Kristen.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Halaman ini masih berisi teks contoh. Ganti dengan cerita toko Anda: sejak kapan berjualan, siapa yang mengelola, dan bagaimana produk dipilih.</p><!-- /wp:paragraph -->'],
+ 'faq' => ['FAQ', '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Bagaimana cara memesan?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Pilih produk, masukkan ke keranjang, isi alamat, lalu bayar lewat transfer bank.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Berapa ongkos kirimnya?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Ongkos kirim Rp15.000 ke seluruh Indonesia. Gratis ongkir untuk pembelian di atas Rp300.000.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Metode pembayaran apa yang tersedia?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Transfer bank. Pesanan diproses setelah bukti pembayaran kami terima.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Bisa memesan dalam jumlah besar untuk gereja?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Bisa. Hubungi kami lewat WhatsApp untuk harga dan pemesanan khusus.</p><!-- /wp:paragraph -->'],
+ 'renungan-harian' => ['Renungan Harian', '<!-- wp:shortcode -->[renungan_harian]<!-- /wp:shortcode --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Sepekan ke depan</h3><!-- /wp:heading --><!-- wp:shortcode -->[renungan_pekan]<!-- /wp:shortcode -->'],
+ 'kontak' => ['Kontak', '<!-- wp:paragraph --><p>Hubungi kami lewat WhatsApp di <a href="https://wa.me/' . $WA . '">wa.me/' . $WA . '</a>. Jam layanan setiap hari 08.00 - 20.00.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Nomor di atas masih contoh. Ganti dengan nomor toko Anda.</p><!-- /wp:paragraph -->'],
+];
+foreach ($halaman as $slug => [$judul, $isi]) {
+    $ex = get_page_by_path($slug);
+    $a2 = ['post_title' => $judul, 'post_name' => $slug, 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => $isi];
+    if ($ex) { $a2['ID'] = $ex->ID; wp_update_post($a2); } else { wp_insert_post($a2); }
+}
+
+// ---------- Pengiriman: flat Rp15.000, gratis ongkir min. Rp300.000 (angka contoh) ----------
+$zone = null;
+foreach (WC_Shipping_Zones::get_zones() as $z) {
+    if (in_array($z['zone_name'], ['Area antar', 'Seluruh Indonesia'], true)) $zone = new WC_Shipping_Zone($z['id']);
+}
+if (!$zone) { $zone = new WC_Shipping_Zone(); $zone->add_location('ID', 'country'); }
+$zone->set_zone_name('Seluruh Indonesia'); $zone->save();
+$have = [];
+foreach ($zone->get_shipping_methods() as $m) $have[$m->id] = $m->instance_id;
+if (!isset($have['flat_rate'])) $have['flat_rate'] = $zone->add_shipping_method('flat_rate');
+if (!isset($have['free_shipping'])) $have['free_shipping'] = $zone->add_shipping_method('free_shipping');
+update_option('woocommerce_flat_rate_' . $have['flat_rate'] . '_settings', ['title' => 'Ongkos kirim', 'tax_status' => 'none', 'cost' => '15000']);
+update_option('woocommerce_free_shipping_' . $have['free_shipping'] . '_settings', ['title' => 'Gratis ongkir', 'requires' => 'min_amount', 'min_amount' => '300000']);
+
+// ---------- Pembayaran: transfer bank (rekening contoh, ganti sebelum dipakai) ----------
+update_option('woocommerce_bacs_settings', ['enabled' => 'yes', 'title' => 'Transfer bank', 'description' => 'Transfer ke rekening toko. Pesanan diproses setelah pembayaran diterima.', 'instructions' => 'Mohon transfer sesuai total pesanan dan kirim bukti pembayaran lewat WhatsApp.']);
+update_option('woocommerce_bacs_accounts', [['account_name' => $NAMA, 'account_number' => '0000000000', 'bank_name' => 'Bank (ganti)', 'sort_code' => '', 'iban' => '', 'bic' => '']]);
+update_option('woocommerce_cod_settings', ['enabled' => 'no']);
+
+
+// ---------- Konfigurasi Blocksy: header ala toko (promo, hamburger kiri, logo tengah, ikon kanan) ----------
+$row = function ($id, $start = [], $middle = [], $end = []) {
+    return ['id' => $id, 'placements' => [
+        ['id' => 'start', 'items' => $start], ['id' => 'middle', 'items' => $middle], ['id' => 'end', 'items' => $end],
+        ['id' => 'start-middle', 'items' => []], ['id' => 'end-middle', 'items' => []]]];
+};
+$promo = '<p>Gratis ongkir untuk pembelian di atas Rp300.000</p>';
+$device = function () use ($row) {
+    return [
+        $row('top-row', [], ['text']),
+        $row('middle-row', ['trigger'], ['logo'], ['search', 'account', 'cart']),
+        $row('bottom-row'),
+        ['id' => 'offcanvas', 'placements' => [['id' => 'start', 'items' => ['mobile-menu']]]],
+    ];
+};
+set_theme_mod('header_placements', [
+    'current_section' => 'type-1',
+    'sections' => [[
+        'id' => 'type-1', 'mode' => 'placements', 'settings' => [],
+        'items' => [['id' => 'text', 'values' => ['header_text' => $promo]]],
+        'desktop' => $device(), 'mobile' => $device(),
+    ]],
+]);
+set_theme_mod('maxSiteWidth', 1080);
+
+// Menu utama (dipakai menu offcanvas hamburger)
+$menu = wp_get_nav_menu_object('Menu Utama');
+$menu_id = $menu ? $menu->term_id : wp_create_nav_menu('Menu Utama');
+if ($menu_id && !is_wp_error($menu_id) && !wp_get_nav_menu_items($menu_id)) {
+    $add = function ($title, $url, $parent = 0) use ($menu_id) {
+        return wp_update_nav_menu_item($menu_id, 0, ['menu-item-title' => $title, 'menu-item-url' => home_url($url), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom', 'menu-item-parent-id' => $parent]);
+    };
+    $add('Beranda', '/'); $add('Semua Produk', '/shop/');
+    $kat_id = $add('Kategori', '/shop/');
+    foreach ([['Alkitab','alkitab'],['Buku Rohani','buku-rohani'],['Perhiasan Rohani','perhiasan-rohani'],['Merchandise','merchandise'],['Dekorasi Rumah','dekorasi-rumah'],['Paket Hadiah','paket-hadiah']] as [$n, $sl]) { $add($n, '/product-category/' . $sl . '/', $kat_id); }
+    $add('Tentang Kami', '/tentang-kami/'); $add('FAQ', '/faq/'); $add('Kontak', '/kontak/');
+}
+if ($menu_id && !is_wp_error($menu_id)) {
+    $ada = false; foreach ((array) wp_get_nav_menu_items($menu_id) as $mi) { if ($mi->title === 'Renungan Harian') $ada = true; }
+    if (!$ada) wp_update_nav_menu_item($menu_id, 0, ['menu-item-title' => 'Renungan Harian', 'menu-item-url' => home_url('/renungan-harian/'), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom']);
+}
+$locs = get_nav_menu_locations(); $locs['menu_1'] = $menu_id; set_theme_mod('nav_menu_locations', $locs);
+
+
+// Footer: tautan kecil + hak cipta (tanpa kredit tema)
+$fcols = function ($cols) { return $cols; };
+set_theme_mod('footer_placements', [
+    'current_section' => 'type-1',
+    'sections' => [[
+        'id' => 'type-1', 'mode' => 'columns', 'settings' => [],
+        'rows' => [
+            ['id' => 'top-row', 'columns' => [[], [], []]],
+            ['id' => 'middle-row', 'columns' => [[], [], []]],
+            ['id' => 'bottom-row', 'columns' => [['menu', 'copyright']]],
+        ],
+        'items' => [['id' => 'copyright', 'values' => ['copyright_text' => '© {current_year} ' . $NAMA . '. Semua hak dilindungi.']]],
+    ]],
+]);
+$fm = wp_get_nav_menu_object('Menu Footer');
+$fm_id = $fm ? $fm->term_id : wp_create_nav_menu('Menu Footer');
+if ($fm_id && !is_wp_error($fm_id) && !wp_get_nav_menu_items($fm_id)) {
+    foreach ([['Tentang Kami', '/tentang-kami/'], ['FAQ', '/faq/'], ['Kontak', '/kontak/'], ['Semua Produk', '/shop/']] as [$t, $u]) {
+        wp_update_nav_menu_item($fm_id, 0, ['menu-item-title' => $t, 'menu-item-url' => home_url($u), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom']);
+    }
+}
+$locs = get_nav_menu_locations(); $locs['footer'] = $fm_id; set_theme_mod('nav_menu_locations', $locs);
+
+// Halaman Beranda: lebar penuh tanpa judul halaman
+if (!empty($home_id)) {
+    update_post_meta($home_id, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'content_style_source' => 'custom', 'content_style' => 'wide', 'content_area_spacing' => 'none', 'has_hero_section' => 'disabled']);
+}
+
+flush_rewrite_rules();
+echo 'setup selesai';

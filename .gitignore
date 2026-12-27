@@ -1,0 +1,21 @@
+# dependensi dan paket pihak ketiga (bisa diunduh ulang)
+node_modules/
+wordpress-local/site/wp-content/plugins/
+wordpress-local/site/wp-content/themes/blocksy/
+wordpress-local/site/wp-content/themes/twenty*/
+wordpress-local/site/wp-content/themes/ipsum/
+# data situs lokal (database, unggahan, log)
+wordpress-local/site/wp-content/database/
+wordpress-local/site/wp-content/uploads/
+wordpress-local/site/wp-content/upgrade/
+wordpress-local/site/wp-content/fonts/
+wordpress-local/site/wp-content/debug.log
+wordpress-local/site/wp-content/index.php
+wordpress-local/site/wp-config.php
+# lokal
+.claude/
+.agents/
+skills-lock.json
+snapshots/
+.env
+.DS_Store

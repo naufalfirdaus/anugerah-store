@@ -1,0 +1,123 @@
+/*
+Theme Name: Anugerah Store (Blocksy Child)
+Template: blocksy
+Description: Tema anak Blocksy untuk toko perlengkapan rohani Kristen.
+Version: 1.0.0
+Text Domain: anugerah-blocksy
+*/
+
+:root {
+	--theme-font-family: 'Roboto', system-ui, sans-serif;
+	--theme-palette-color-1: #C9962C;
+	--theme-palette-color-2: #8E6B17;
+	--theme-palette-color-3: #4F4F4F;
+	--theme-palette-color-4: #333333;
+	--theme-palette-color-5: #E8E8E8;
+	--theme-palette-color-6: #F4F4F4;
+	--theme-palette-color-7: #FAFAFA;
+	--theme-palette-color-8: #FFFFFF;
+	--theme-link-initial-color: #4F4F4F;
+	--theme-link-hover-color: #C9962C;
+}
+html { scroll-behavior: smooth; }
+body { color: #333; }
+
+/* ---------- Header: pita promo, baris hitam, lengket ---------- */
+#header { position: sticky; top: 0; z-index: 60; }
+.admin-bar #header { top: 32px; }
+#header [data-row*="top"] { background: #C9962C; }
+#header [data-row*="top"] > div { min-height: 30px; }
+#header [data-row*="top"] .ct-header-text { width: 100%; text-align: center; color: #fff; font-size: 12px; font-weight: 700; margin: 0; }
+#header [data-row*="top"] .ct-header-text p { margin: 0; }
+#header [data-row*="middle"] { background: #000; border: 0; }
+#header [data-row*="middle"] > div { min-height: 90px; border: 0; }
+#header [data-row*="middle"] a, #header [data-row*="middle"] .ct-label, #header [data-row*="middle"] .ct-cart-total { color: #fff; }
+#header [data-row*="middle"] svg { fill: #fff; }
+#header .site-title a, #header .site-title { color: #fff; font-size: 1.5rem; font-weight: 700; letter-spacing: .02em; }
+#header .site-title a::before { content: '✝ '; }
+#header [data-id="logo"] { justify-content: center; }
+#header .ct-cart-item .ct-cart-total { font-size: 13px; font-weight: 700; }
+#header .ct-dynamic-count-cart { background: #C9962C; color: #fff; }
+#header .ct-header-trigger, #header .ct-header-search, #header .ct-header-account, #header .ct-header-cart > a { transition: opacity .2s; }
+#header .ct-header-trigger:hover, #header .ct-header-search:hover, #header .ct-header-account:hover, #header .ct-header-cart > a:hover { opacity: .7; }
+
+/* ---------- Beranda ---------- */
+.ak-banner { margin: 0 !important; gap: 0 !important; }
+.ak-banner > .wp-block-column { margin: 0; }
+.ak-banner__text { background: #f7f6f4; padding: 3.2rem 3rem 3rem max(2rem, calc((100vw - 1080px) / 2)); min-height: 560px; display: flex; flex-direction: column; justify-content: center; }
+.ak-banner__text h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); font-weight: 700; text-transform: uppercase; line-height: 1.05; color: #C9962C; display: inline-block; border-bottom: 3px solid #C9962C; padding-bottom: .25rem; margin: 0 0 1.2rem; align-self: flex-start; }
+.ak-banner__text .ak-lead { font-size: 1.25rem; line-height: 1.5; max-width: 30rem; margin: 0 0 .8rem; }
+.ak-banner__text p { margin: 0 0 .6rem; }
+.ak-banner__text .ak-hl { background: linear-gradient(transparent 55%, #f6e3bf 55%); }
+.ak-banner__text .wp-block-buttons { margin: 1.2rem 0 1.4rem; }
+.ak-banner__text .ak-contact { font-size: .9rem; color: #666; }
+.ak-banner__art { position: relative; min-height: 560px; padding: 0 !important; overflow: hidden; }
+.ak-banner__art svg.ak-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ak-hero-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin: 2.4rem 0 0; }
+.ak-ht { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; text-decoration: none; color: #3b3b3b; transition: transform .35s, box-shadow .35s; }
+.ak-ht__ico { position: absolute; right: -3%; bottom: -22%; width: 44%; color: rgba(60,50,30,.16); font-style: normal; }
+.ak-ht__ico svg { width: 100%; height: auto; display: block; }
+.ak-ht span { position: relative; font-size: 1.7rem; font-weight: 300; letter-spacing: .02em; border-bottom: 1px solid rgba(0,0,0,.35); padding-bottom: .1rem; }
+.ak-ht:hover { transform: translateY(-3px); box-shadow: 0 10px 22px -12px rgba(0,0,0,.35); color: #3b3b3b; }
+.ak-title { display: flex; align-items: center; gap: 1.4rem; margin: 2.8rem 0 1.8rem; font-size: 1.05rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #4F4F4F; text-align: center; }
+.ak-title::before, .ak-title::after { content: ''; flex: 1; height: 1px; background: #E8E8E8; }
+.ak-cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6rem; }
+.ak-tile { position: relative; display: block; aspect-ratio: 1; background: #F4F4F4; text-decoration: none; color: #4F4F4F; overflow: hidden; }
+.ak-tile__img { position: absolute; inset: 0 0 22% 0; display: grid; place-items: center; transition: transform .4s; }
+.ak-tile:hover .ak-tile__img { transform: scale(1.06); }
+.ak-tile__img svg { width: 34%; height: auto; }
+.ak-tile__label { position: absolute; left: 0; right: 0; bottom: 0; padding: .9rem .5rem .8rem; text-align: center; background: linear-gradient(to top, rgba(255,255,255,.96) 70%, rgba(255,255,255,0)); }
+.ak-tile strong { display: block; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.ak-tile small { display: block; font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; color: #888; }
+@media (max-width: 800px) { .ak-cats, .ak-hero-tiles { grid-template-columns: repeat(2, 1fr); } .ak-banner__text { padding: 2rem 1.5rem; min-height: 0; } .ak-banner__art { min-height: 260px; } }
+
+/* ---------- Renungan harian ---------- */
+.ak-ren { max-width: 760px; margin: 0 auto; padding: 2rem 2.2rem; text-align: center; background: #fbf7ee; border: 1px solid #efe3c6; border-radius: 6px; }
+.ak-ren__tgl { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #8E6B17; font-weight: 700; }
+.ak-ren__ref { margin: .7rem 0 .1rem; font-size: 2rem; font-weight: 700; color: #333; }
+.ak-ren__judul { color: #C9962C; font-weight: 500; margin-bottom: 1rem; }
+.ak-ren__teks { margin: 0 0 1rem; padding: 0; border: 0; font-size: 1.15rem; font-style: italic; color: #333; }
+.ak-ren__inti { margin: 0 auto; max-width: 34rem; font-size: 1.05rem; line-height: 1.7; color: #444; }
+.ak-ren__foot { margin-top: 1.2rem; font-size: .8rem; color: #888; }
+.ak-ren__foot a { color: #8E6B17; text-decoration: underline; text-underline-offset: 3px; }
+.ak-ren-row { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; padding: 1.1rem 0; border-bottom: 1px solid #E8E8E8; }
+.ak-ren-row__tgl { font-size: .85rem; color: #888; }
+.ak-ren-row h3 { margin: 0 0 .3rem; font-size: 1.05rem; }
+.ak-ren-row p { margin: 0; color: #555; }
+@media (max-width: 640px) { .ak-ren-row { grid-template-columns: 1fr; gap: .3rem; } .ak-ren { padding: 1.5rem 1.2rem; } }
+
+/* ---------- Kartu produk: rata kiri, lencana emas ---------- */
+ul.products li.product { text-align: left; }
+ul.products li.product figure { overflow: hidden; margin: 0; }
+.ak-art { display: grid; place-items: center; aspect-ratio: 1; margin: 0; background: #F4F4F4; width: 100%; transition: transform .45s; }
+.ak-art svg { width: 38%; height: auto; }
+.ak-art--single { border-radius: 0; }
+ul.products li.product:hover .ak-art { transform: scale(1.05); }
+ul.products li.product .woocommerce-loop-product__title { font-size: .875rem; font-weight: 400; line-height: 1.4; color: #666; padding-top: .75rem; }
+ul.products li.product .woocommerce-loop-product__title a { color: #666; }
+ul.products li.product .price { font-size: .875rem; font-weight: 700; color: #222; }
+ul.products li.product .price del { color: #999; font-weight: 400; }
+ul.products li.product .price ins { color: #C9962C; text-decoration: none; }
+ul.products li.product .button, ul.products li.product .ct-woo-card-actions, ul.products li.product .ct-woo-card-extra { display: none !important; }
+.onsale, span.onsale { top: .6rem !important; left: .6rem !important; right: auto !important; width: 44px; height: 44px; min-width: 0; min-height: 0; line-height: 44px; padding: 0 !important; border-radius: 50% !important; background: #C9962C !important; color: #fff !important; font-size: .8rem; font-weight: 700; text-align: center; }
+.single-product .entry-summary .price ins, .single-product .entry-summary .price > .amount { color: #C9962C; font-weight: 700; }
+
+ul.products li.product .ak-loopcat, ul.products li.product .entry-meta { display: none !important; }
+ul.products li.product .woocommerce-loop-product__title { margin: 0 0 .15rem; }
+body.home [data-vertical-spacing*="top"] { padding-top: 0 !important; }
+body.home [data-vertical-spacing*="bottom"] { padding-bottom: 0 !important; }
+#header .ct-cart-total, #header .ct-cart-item { text-transform: none; }
+
+/* ---------- Footer hitam minimal ---------- */
+.ct-footer, .ct-footer [data-row] { background: #000 !important; border: 0 !important; }
+.ct-footer, .ct-footer a, .ct-footer .ct-footer-copyright { color: #777; font-size: .8rem; }
+.ct-footer a:hover { color: #fff; }
+
+/* ---------- Tombol WhatsApp ---------- */
+.ak-wa { position: fixed; left: 14px; bottom: 14px; z-index: 70; display: inline-flex; align-items: center; gap: .45rem; padding: .55rem 1rem; border-radius: 999px; background: #25d366; color: #fff; font-size: .82rem; font-weight: 500; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.25); transition: transform .2s; }
+.ak-wa:hover { background: #1ebe5b; color: #fff; transform: translateY(-2px); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* Jarak judul pertama di bawah banner */
+.ak-banner + .wp-block-group > .ak-title:first-child { margin-top: 3.4rem; }
