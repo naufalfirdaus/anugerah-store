@@ -26,3 +26,24 @@ add_action('wp_enqueue_scripts', function () {
     $f = get_stylesheet_directory() . '/cartpanel.js';
     wp_enqueue_script('anugerah-cartpanel', get_stylesheet_directory_uri() . '/cartpanel.js', [], file_exists($f) ? filemtime($f) : null, ['in_footer' => true, 'strategy' => 'defer']);
 }, 20);
+
+
+
+// Muat potongan JS panel Blocksy (berisi logika buka/tutup panel hamburger) sejak awal halaman, bukan menunggu klik pertama.
+// Tanpa ini, klik pertama harus mengunduh potongan itu dulu dan, bila server lambat, panel terlihat terbuka tetapi masih terkunci (inert),
+// sehingga klik "tembus" dan menu terasa mati. Berkasnya dicari lewat isinya (nomor potongan berubah antar versi) lalu di-cache.
+add_action('wp_enqueue_scripts', function () {
+    $ver = wp_get_theme('blocksy')->get('Version');
+    $files = get_transient('ak_panel_chunks_' . $ver);
+    if ($files === false) {
+        $files = [];
+        $dir = get_template_directory() . '/static/bundle/';
+        foreach ((array) glob($dir . '[0-9]*.js') as $file) {
+            if (strpos((string) file_get_contents($file), 'shouldBeInert') !== false) $files[] = basename($file);
+        }
+        set_transient('ak_panel_chunks_' . $ver, $files, WEEK_IN_SECONDS);
+    }
+    foreach ($files as $i => $name) {
+        wp_enqueue_script('ak-panel-chunk-' . $i, get_template_directory_uri() . '/static/bundle/' . $name, ['ct-scripts'], null, ['in_footer' => true, 'strategy' => 'defer']);
+    }
+}, 30);

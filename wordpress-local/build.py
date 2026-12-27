@@ -158,6 +158,8 @@ json.dump(bp, open(os.path.join(HERE, "blueprint.json"), "w"), ensure_ascii=Fals
 # ---------- mu-plugin ilustrasi ----------
 cat_php = ",\n".join("        '%s' => ['%s', '%s', '%s']" % (k, *v) for k, v in CATS.items())
 emo_php = ",\n".join("        '%s' => '%s'" % (s, e) for s, n, d, pr, c, e, ft in P)
+import illustrations
+illu_php = ",\n".join("        '%s' => '%s'" % (k, v.replace("\\", "\\\\").replace("'", "\\'")) for k, v in illustrations.all_svgs().items())
 icon_php = ",\n".join("        '%s' => '%s'" % (k, v) for k, v in ICONS.items())
 mu = """<?php
 /**
@@ -183,8 +185,18 @@ function ak_icons() {
     ];
 }
 
+function ak_illu() {
+    return [
+%s
+    ];
+}
+
 function ak_art_html($product, $single = false) {
     if (!$product || !isset(ak_emoji_map()[$product->get_sku()])) return '';
+    $illu = ak_illu();
+    if (isset($illu[$product->get_sku()])) {
+        return '<div class="ak-art ak-art--illu' . ($single ? ' ak-art--single' : '') . '" role="img" aria-label="' . esc_attr($product->get_name()) . '">' . $illu[$product->get_sku()] . '</div>';
+    }
     $cats = ak_cat_style(); $icons = ak_icons(); $col = '#2E4A8B'; $path = $icons['Alkitab'];
     foreach ($product->get_category_ids() as $cid) {
         $t = get_term($cid, 'product_cat');
@@ -235,7 +247,7 @@ add_filter('render_block', function ($content, $block) {
     }
     return $content;
 }, 10, 2);
-""" % (cat_php, emo_php, icon_php)
+""" % (cat_php, emo_php, icon_php, illu_php)
 mp = os.path.join(HERE, "site", "wp-content", "mu-plugins")
 os.makedirs(mp, exist_ok=True)
 open(os.path.join(mp, "anugerah-ilustrasi.php"), "w", encoding="utf-8").write(mu)

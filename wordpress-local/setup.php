@@ -40,11 +40,13 @@ foreach ([get_page_by_path('sample-page'), get_page_by_path('hello-world', OBJEC
 $kat = [['Alkitab','alkitab'],['Buku Rohani','buku-rohani'],['Perhiasan Rohani','perhiasan-rohani'],['Merchandise','merchandise'],['Dekorasi Rumah','dekorasi-rumah'],['Paket Hadiah','paket-hadiah']];
 $ikon = function_exists('ak_icons') ? ak_icons() : [];
 $tiles = '';
+$wakil = ['alkitab' => 'ALK-001', 'buku-rohani' => 'BKU-001', 'perhiasan-rohani' => 'PRH-001', 'merchandise' => 'MRC-003', 'dekorasi-rumah' => 'DKR-002', 'paket-hadiah' => 'PKT-001'];
+$illu = function_exists('ak_illu') ? ak_illu() : [];
 foreach ($kat as [$n, $slug]) {
     $t = get_term_by('slug', $slug, 'product_cat');
     $jml = $t ? (int)$t->count : 0;
-    $path = $ikon[$n] ?? '';
-    $tiles .= '<a class="ak-tile" href="/product-category/' . $slug . '/"><span class="ak-tile__img" style="color:#c9c4ba"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $path . '"/></svg></span><span class="ak-tile__label"><strong>' . $n . '</strong><small>' . $jml . ' Produk</small></span></a>';
+    $gambar = $illu[$wakil[$slug] ?? ''] ?? '';
+    $tiles .= '<a class="ak-tile" href="/product-category/' . $slug . '/"><span class="ak-tile__img ak-tile__img--illu">' . $gambar . '</span><span class="ak-tile__label"><strong>' . $n . '</strong><small>' . $jml . ' Produk</small></span></a>';
 }
 $ic = function ($d) { return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . $d . '"/></svg>'; };
 $tile = [
@@ -219,6 +221,20 @@ $locs = get_nav_menu_locations(); $locs['footer'] = $fm_id; set_theme_mod('nav_m
 if (!empty($home_id)) {
     update_post_meta($home_id, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'content_style_source' => 'custom', 'content_style' => 'wide', 'content_area_spacing' => 'none', 'has_hero_section' => 'disabled']);
 }
+
+
+// ---------- Keranjang dan Checkout: versi klasik (shortcode) agar bisa digayakan seperti toko acuan ----------
+foreach (['cart' => ['[woocommerce_cart]', 'Keranjang'], 'checkout' => ['[woocommerce_checkout]', 'Pembayaran']] as $k => [$sc, $judul]) {
+    $pid = wc_get_page_id($k);
+    if ($pid > 0) {
+        wp_update_post(['ID' => $pid, 'post_title' => $judul, 'post_content' => '<!-- wp:shortcode -->' . $sc . '<!-- /wp:shortcode -->']);
+        update_post_meta($pid, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'has_hero_section' => 'disabled']);
+    }
+}
+update_option('woocommerce_checkout_privacy_policy_text', 'Data pribadi Anda hanya dipakai untuk memproses pesanan dan mendukung pengalaman berbelanja di situs ini, sesuai [privacy_policy].');
+update_option('woocommerce_registration_privacy_policy_text', 'Data pribadi Anda dipakai untuk mendukung pengalaman Anda di situs ini dan untuk keperluan yang dijelaskan dalam [privacy_policy].');
+// Bersihkan pesanan uji (email uji@example.test) agar basis data tetap bersih
+foreach (wc_get_orders(['billing_email' => 'uji@example.test', 'limit' => -1]) as $o) { $o->delete(true); }
 
 flush_rewrite_rules();
 echo 'setup selesai';

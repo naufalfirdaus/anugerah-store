@@ -275,3 +275,97 @@ html.ak-cart-open { overflow: hidden; }
 .ak-cartpanel .woocommerce-mini-cart__buttons .button:hover { filter: brightness(.94); }
 .ak-cartpanel, .ak-cartpanel * { text-transform: none; }
 .ak-cartpanel .ak-cartpanel__title { text-transform: uppercase; }
+
+/* ilustrasi produk (SVG penuh) */
+.ak-art--illu { padding: 0; background: none; overflow: hidden; }
+.ak-art--illu svg { width: 100% !important; height: 100% !important; display: block; }
+.ak-cartpanel .woocommerce-mini-cart-item .ak-art--illu svg { width: 100% !important; }
+.ak-tile__img--illu { inset: 0 !important; }
+.ak-tile__img--illu svg { width: 100% !important; height: 100% !important; display: block; }
+.ak-tile:hover .ak-tile__img--illu { transform: scale(1.04); }
+
+/* Seluruh kartu produk bisa diklik (gambar ilustrasi tidak punya tautan sendiri): tautan judul diperluas menutupi kartu */
+ul.products li.product { position: relative; }
+ul.products li.product .woocommerce-loop-product__title a::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+ul.products li.product .onsale { z-index: 3; pointer-events: none; }
+ul.products li.product { cursor: pointer; }
+
+/* ================= Keranjang dan Checkout ala toko acuan ================= */
+.woocommerce-cart .entry-content, .woocommerce-checkout .entry-content { max-width: 1080px; margin-inline: auto; }
+.ak-steps-bar { margin: 12px 0 44px; }
+.ak-steps-bar ol { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 8px; margin: 0; padding: 0; list-style: none; }
+.ak-steps-bar li { display: flex; align-items: center; gap: 10px; font-size: clamp(1.05rem, 2.4vw, 1.75rem); text-transform: uppercase; color: #c8c8c8; letter-spacing: .01em; }
+.ak-steps-bar li:not(:last-child)::after { content: ''; width: 9px; height: 9px; margin: 0 14px; border-top: 2px solid #aaa; border-right: 2px solid #aaa; transform: rotate(45deg); }
+.ak-steps-bar li a { display: flex; align-items: center; gap: 10px; color: #8a8a8a; text-decoration: none; }
+.ak-steps-bar__no { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #ddd; color: #fff; font-size: 1.05rem; font-weight: 700; }
+.ak-steps-bar li.is-current { color: #1e1e1e; }
+.ak-steps-bar li.is-current .ak-steps-bar__no { background: #C9962C; }
+.ak-steps-bar li.is-done .ak-steps-bar__no { background: #bdbdbd; }
+
+/* tabel keranjang */
+.woocommerce-cart-form table.shop_table { border: 0; border-collapse: collapse; width: 100%; }
+.woocommerce-cart-form thead th { padding: 0 8px 14px; border: 0; border-bottom: 3px solid #e4e4e4; font-size: 15px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #444; }
+.woocommerce-cart-form tbody td { padding: 22px 8px; border: 0; border-bottom: 1px solid #ececec; vertical-align: middle; }
+.woocommerce-cart-form .product-thumbnail { width: 110px; }
+.woocommerce-cart-form .product-thumbnail .ak-art, .woocommerce-cart-form .product-thumbnail img { width: 90px; height: 90px; object-fit: cover; }
+.woocommerce-cart-form .product-name a { color: #333; font-size: 17px; font-weight: 400; text-decoration: none; }
+.woocommerce-cart-form .product-name a:hover { color: #C9962C; }
+.woocommerce-cart-form .product-price, .woocommerce-cart-form .product-subtotal { font-weight: 700; color: #222; white-space: nowrap; }
+.woocommerce-cart-form a.remove { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #999 !important; font-size: 18px; line-height: 1; text-decoration: none; }
+.woocommerce-cart-form a.remove:hover { background: #C9962C; border-color: #C9962C; color: #fff !important; }
+.woocommerce-cart-form .quantity input.qty { width: 54px; height: 42px; text-align: center; border: 1px solid #ddd; border-radius: 0; background: #fff; }
+.woocommerce-cart-form td.actions { padding: 22px 0 0; border: 0; }
+.woocommerce-cart-form td.actions .button { background: #f1f1f1; color: #777; border: 1px solid #ddd; border-radius: 0; }
+.ak-btn-outline { display: inline-block; margin-top: 26px; padding: 13px 26px; border: 2px solid #C9962C; color: #C9962C; font-weight: 700; text-decoration: none; background: #fff; transition: background .2s, color .2s; }
+.ak-btn-outline:hover { background: #C9962C; color: #fff; }
+
+/* total keranjang */
+.cart-collaterals { margin-top: 0; }
+.cart_totals > h2 { margin: 0 0 18px; padding-bottom: 14px; border-bottom: 3px solid #e4e4e4; font-size: 15px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #444; }
+.cart_totals table { border: 0; width: 100%; }
+.cart_totals table th, .cart_totals table td { padding: 13px 0; border: 0; border-bottom: 1px solid #ececec; font-size: 15px; font-weight: 400; color: #555; }
+.cart_totals table td { text-align: right; font-weight: 700; color: #222; }
+.cart_totals .order-total th, .cart_totals .order-total td { border-bottom: 3px solid #e4e4e4; }
+.wc-proceed-to-checkout .checkout-button, .woocommerce #place_order, #place_order { display: block; width: 100%; padding: 16px 20px; border: 0; border-radius: 0; background: #C9962C !important; color: #fff !important; font-size: 18px; font-weight: 700; text-align: center; transition: background .2s; }
+.wc-proceed-to-checkout .checkout-button:hover, #place_order:hover { background: #8E6B17 !important; }
+
+/* checkout */
+.woocommerce-checkout .woocommerce-billing-fields > h3, .woocommerce-checkout .woocommerce-additional-fields > h3, #order_review_heading { font-size: 18px; font-weight: 700; letter-spacing: .01em; text-transform: uppercase; color: #444; }
+.woocommerce-checkout form .form-row label { font-weight: 700; font-size: 15px; color: #444; }
+.woocommerce-checkout form .form-row input.input-text, .woocommerce-checkout form .form-row textarea, .woocommerce-checkout form .form-row select { border: 1px solid #ccc; border-radius: 0; background: #fff; box-shadow: inset 0 1px 2px rgba(0,0,0,.05); }
+.woocommerce-checkout form .form-row input.input-text:focus, .woocommerce-checkout form .form-row textarea:focus { border-color: #C9962C; outline: 0; }
+.woocommerce-checkout #order_review { padding: 30px; border: 2px solid #C9962C; }
+.woocommerce-checkout #order_review_heading { margin: 0 0 18px; }
+#order_review table.shop_table { border: 0; }
+#order_review table.shop_table th, #order_review table.shop_table td { padding: 13px 0; border: 0; border-bottom: 1px solid #ececec; font-size: 15px; }
+#order_review table.shop_table thead th { border-bottom: 3px solid #e4e4e4; text-transform: uppercase; font-size: 14px; letter-spacing: .02em; }
+#order_review .order-total th, #order_review .order-total td { border-bottom: 3px solid #e4e4e4; font-weight: 700; }
+#payment { background: transparent; border-radius: 0; }
+#payment ul.payment_methods { padding: 18px 0 8px; border: 0; }
+#payment div.payment_box { background: transparent; color: #555; padding: 4px 0 0; }
+#payment div.payment_box::before { display: none; }
+.woocommerce-checkout .woocommerce-info { border: 0; border-bottom: 3px solid #e4e4e4; background: transparent; padding: 0 0 16px; }
+
+/* halaman terima kasih */
+.woocommerce-order .woocommerce-thankyou-order-received { padding: 18px 22px; border: 2px solid #C9962C; color: #333; font-weight: 700; }
+.woocommerce-order ul.order_details { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 24px 0; padding: 0; list-style: none; }
+.woocommerce-order ul.order_details li { text-transform: uppercase; font-size: 12px; letter-spacing: .06em; color: #777; }
+.woocommerce-order ul.order_details li strong { display: block; margin-top: 4px; font-size: 16px; text-transform: none; letter-spacing: 0; color: #222; }
+@media (max-width: 640px) { .ak-steps-bar li:not(:last-child)::after { margin: 0 6px; } .ak-steps-bar__no { width: 28px; height: 28px; font-size: .9rem; } }
+
+/* jumlah (kuantitas) di tabel keranjang: kotak angka dengan tombol -/+ yang terlihat */
+.woocommerce-cart-form .quantity[data-type] { display: inline-flex; align-items: stretch; width: auto; }
+.woocommerce-cart-form .quantity[data-type] input.qty { position: static; display: block; width: 54px !important; min-width: 54px; height: 42px; padding: 0; margin: 0; text-align: center; font-size: 16px; font-weight: 700; color: #222; border: 1px solid #ddd; border-left: 0; border-right: 0; -moz-appearance: textfield; }
+.woocommerce-cart-form .quantity[data-type] input.qty::-webkit-outer-spin-button, .woocommerce-cart-form .quantity[data-type] input.qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.woocommerce-cart-form .quantity[data-type] .ct-increase, .woocommerce-cart-form .quantity[data-type] .ct-decrease { position: static; display: grid; place-items: center; width: 36px; height: 42px; border: 1px solid #ddd; background: #f6f6f6; color: #555; cursor: pointer; transition: background .2s; }
+.woocommerce-cart-form .quantity[data-type] .ct-decrease { order: -1; }
+.woocommerce-cart-form .quantity[data-type] .ct-increase:hover, .woocommerce-cart-form .quantity[data-type] .ct-decrease:hover { background: #C9962C; color: #fff; }
+.woocommerce-cart-form .quantity[data-type] .ct-increase svg { transform: rotate(0deg); }
+
+/* kotak pesanan: satu bingkai emas (pembungkus Blocksy yang dipakai) */
+.woocommerce-checkout .ct-order-review { border: 2px solid #C9962C; padding: 30px; background: #fff; }
+.woocommerce-checkout #order_review { border: 0; padding: 0; }
+.woocommerce-checkout #billing_address_1_field textarea { min-height: 96px; height: 96px; }
+
+.woocommerce-order .woocommerce-thankyou-order-received { padding: 18px 22px 18px 56px; position: relative; }
+.woocommerce-order .woocommerce-thankyou-order-received::before, .woocommerce-order .woocommerce-thankyou-order-received > svg { left: 20px; }
