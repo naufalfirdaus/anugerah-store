@@ -13,6 +13,7 @@ wordpress-local/site/wp-content/debug.log
 wordpress-local/site/wp-content/index.php
 wordpress-local/site/wp-config.php
 # lokal
+wordpress-local/site/wp-content/AKUN-LOKAL*.txt
 .claude/
 .agents/
 skills-lock.json

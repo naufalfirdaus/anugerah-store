@@ -21,6 +21,8 @@
 	document.addEventListener('click', function (e) {
 		var link = e.target.closest('.ct-header-cart a.ct-cart-item, [data-id="cart"] a.ct-cart-item');
 		if (link) { e.preventDefault(); e.stopPropagation(); open(); return; }
+		var akun = e.target.closest('a.ct-account-item[href*="account-modal"], a.ct-header-account[href*="account-modal"]');
+		if (akun) { e.preventDefault(); e.stopPropagation(); window.location.href = (window.AK_AKUN_URL || '/my-account/'); return; }
 		if (e.target.closest('[data-ak-close]')) close();
 	}, true);
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('is-open')) close(); });

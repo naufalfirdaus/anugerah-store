@@ -20,7 +20,11 @@ update_option('blogname', $NAMA);
 update_option('blogdescription', 'Alkitab, buku rohani, perhiasan, dan merchandise untuk keluarga Kristen');
 update_option('timezone_string', 'Asia/Jakarta');
 update_option('woocommerce_currency', 'IDR');
+update_option('woocommerce_weight_unit', 'kg');
+update_option('woocommerce_dimension_unit', 'cm');
 update_option('woocommerce_price_num_decimals', '0');
+update_option('woocommerce_price_thousand_sep', '.');   // gaya Rupiah: Rp210.000
+update_option('woocommerce_price_decimal_sep', ',');
 update_option('woocommerce_default_country', 'ID');
 update_option('woocommerce_onboarding_profile', ['skipped' => true]);
 update_option('woocommerce_coming_soon', 'no');
@@ -128,7 +132,7 @@ foreach ($halaman as $slug => [$judul, $isi]) {
     if ($ex) { $a2['ID'] = $ex->ID; wp_update_post($a2); } else { wp_insert_post($a2); }
 }
 
-// ---------- Pengiriman: flat Rp15.000, gratis ongkir min. Rp300.000 (angka contoh) ----------
+// ---------- Pengiriman: ekspedisi per berat/ukuran (mu-plugins/toko-ekspedisi.php), gratis ongkir min. Rp300.000 (angka contoh) ----------
 $zone = null;
 foreach (WC_Shipping_Zones::get_zones() as $z) {
     if (in_array($z['zone_name'], ['Area antar', 'Seluruh Indonesia'], true)) $zone = new WC_Shipping_Zone($z['id']);
@@ -137,9 +141,9 @@ if (!$zone) { $zone = new WC_Shipping_Zone(); $zone->add_location('ID', 'country
 $zone->set_zone_name('Seluruh Indonesia'); $zone->save();
 $have = [];
 foreach ($zone->get_shipping_methods() as $m) $have[$m->id] = $m->instance_id;
-if (!isset($have['flat_rate'])) $have['flat_rate'] = $zone->add_shipping_method('flat_rate');
+if (isset($have['flat_rate'])) $zone->delete_shipping_method($have['flat_rate']);      // diganti pilihan ekspedisi
+if (!isset($have['ak_ekspedisi'])) $zone->add_shipping_method('ak_ekspedisi');
 if (!isset($have['free_shipping'])) $have['free_shipping'] = $zone->add_shipping_method('free_shipping');
-update_option('woocommerce_flat_rate_' . $have['flat_rate'] . '_settings', ['title' => 'Ongkos kirim', 'tax_status' => 'none', 'cost' => '15000']);
 update_option('woocommerce_free_shipping_' . $have['free_shipping'] . '_settings', ['title' => 'Gratis ongkir', 'requires' => 'min_amount', 'min_amount' => '300000']);
 
 // ---------- Pembayaran: transfer bank (rekening contoh, ganti sebelum dipakai) ----------
@@ -163,6 +167,17 @@ $device = function () use ($row) {
         ['id' => 'offcanvas', 'placements' => [['id' => 'start', 'items' => ['text~3', 'mobile-menu', 'text~2']]]],
     ];
 };
+// Menu dropdown ikon akun (pelanggan yang sudah masuk): Dasbor, Pesanan, Alamat, Detail akun. "Keluar" ditambah oleh Blocksy.
+$mk = wp_get_nav_menu_object('Menu Akun');
+$mk_id = $mk ? $mk->term_id : wp_create_nav_menu('Menu Akun');
+if ($mk_id && !is_wp_error($mk_id)) {
+    foreach ((array) wp_get_nav_menu_items($mk_id) as $mi) { wp_delete_post($mi->ID, true); }
+    $akun_url = wc_get_page_permalink('myaccount');
+    foreach ([['Dasbor', $akun_url], ['Pesanan', wc_get_endpoint_url('orders', '', $akun_url)], ['Alamat', wc_get_endpoint_url('edit-address', '', $akun_url)], ['Detail akun', wc_get_endpoint_url('edit-account', '', $akun_url)]] as [$t, $u]) {
+        wp_update_nav_menu_item($mk_id, 0, ['menu-item-title' => $t, 'menu-item-url' => $u, 'menu-item-status' => 'publish', 'menu-item-type' => 'custom']);
+    }
+}
+update_option('show_avatars', '0');   // tanpa Gravatar: tidak ada permintaan ke pihak ketiga dan tidak membocorkan hash email pelanggan
 set_theme_mod('header_placements', [
     'current_section' => 'type-1',
     'sections' => [[
@@ -172,6 +187,13 @@ set_theme_mod('header_placements', [
             ['id' => 'text~4', 'values' => ['header_text' => '[ak_searchdrop]', 'visibility' => ['desktop' => true, 'tablet' => true, 'mobile' => true]]],
             ['id' => 'text~3', 'values' => ['header_text' => '[ak_sidesearch]', 'visibility' => ['desktop' => true, 'tablet' => true, 'mobile' => true]]],
             ['id' => 'text~2', 'values' => ['header_text' => '[ak_sidecontact]', 'visibility' => ['desktop' => true, 'tablet' => true, 'mobile' => true]]],
+            ['id' => 'account', 'values' => ['loggedin_media' => 'icon', 'account_loggedin_icon' => 'type-1', 'dropdown_items' => [
+                ['id' => 'user_info', 'enabled' => true, 'account_user_info_display_name' => '{first_name} {last_name}', 'account_user_info_additional_fields' => '{user_email}', 'has_account_dropdown_avatar' => 'no'],
+                ['id' => 'divider', 'enabled' => true],
+                ['id' => 'menu', 'enabled' => true, 'menu' => (string) $mk_id],
+                ['id' => 'divider', 'enabled' => true],
+                ['id' => 'logout', 'enabled' => true, 'label' => 'Keluar'],
+            ]]],
             ['id' => 'offcanvas', 'values' => ['offcanvas_behavior' => 'panel', 'side_panel_position' => 'left', 'side_panel_width' => ['desktop' => '300px', 'tablet' => '300px', 'mobile' => '85vw']]],
         ],
         'desktop' => $device(), 'mobile' => $device(),
@@ -233,6 +255,87 @@ foreach (['cart' => ['[woocommerce_cart]', 'Keranjang'], 'checkout' => ['[woocom
 }
 update_option('woocommerce_checkout_privacy_policy_text', 'Data pribadi Anda hanya dipakai untuk memproses pesanan dan mendukung pengalaman berbelanja di situs ini, sesuai [privacy_policy].');
 update_option('woocommerce_registration_privacy_policy_text', 'Data pribadi Anda dipakai untuk mendukung pengalaman Anda di situs ini dan untuk keperluan yang dijelaskan dalam [privacy_policy].');
+// ---------- Pendaftaran pelanggan ----------
+update_option('woocommerce_enable_myaccount_registration', 'yes');   // izinkan pelanggan membuat akun
+update_option('woocommerce_registration_generate_username', 'yes');  // nama pengguna dibuat otomatis dari email
+update_option('woocommerce_registration_generate_password', 'no');   // pelanggan memilih kata sandinya sendiri
+update_option('woocommerce_enable_guest_checkout', 'yes');           // tetap boleh belanja tanpa akun
+update_option('woocommerce_enable_checkout_login_reminder', 'yes');
+$akun_id = wc_get_page_id('myaccount');
+if ($akun_id > 0) wp_update_post(['ID' => $akun_id, 'post_title' => 'Akun Saya']);
+$daftar = get_page_by_path('daftar');
+$dargs = ['post_title' => 'Daftar Akun', 'post_name' => 'daftar', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:shortcode -->[ak_daftar]<!-- /wp:shortcode -->'];
+if ($daftar) { $dargs['ID'] = $daftar->ID; wp_update_post($dargs); $daftar_id = $daftar->ID; } else { $daftar_id = wp_insert_post($dargs); }
+update_post_meta($daftar_id, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'has_hero_section' => 'disabled']);
+if ($akun_id > 0) update_post_meta($akun_id, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'has_hero_section' => 'disabled']);
+update_option('date_format', 'j F Y');   // tanggal gaya Indonesia: 27 Desember 2026
+// ---------- Pengelola toko: halaman panel, stok, dan tiga akun ----------
+update_option('woocommerce_manage_stock', 'yes');
+update_option('woocommerce_notify_low_stock_amount', '5');
+if ($mk2 = wp_get_nav_menu_object('Menu Akun')) update_option('ak_menu_akun_id', (int) $mk2->term_id);
+
+$pg = get_page_by_path('pengelola');
+$pargs = ['post_title' => 'Panel Pengelola', 'post_name' => 'pengelola', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:shortcode -->[ak_panel_pengelola]<!-- /wp:shortcode -->'];
+if ($pg) { $pargs['ID'] = $pg->ID; wp_update_post($pargs); $pg_id = $pg->ID; } else { $pg_id = wp_insert_post($pargs); }
+update_post_meta($pg_id, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'has_hero_section' => 'disabled']);
+update_post_meta($pg_id, '_yoast_wpseo_meta-robots-noindex', '1');
+
+// stok contoh untuk produk lama yang belum menghitung stok (sekali saja per produk)
+foreach (wc_get_products(['limit' => -1, 'status' => 'publish', 'type' => 'simple']) as $pr) {
+    if (!$pr->get_manage_stock() && !get_post_meta($pr->get_id(), '_ak_stok_awal', true)) {
+        $pr->set_manage_stock(true); $pr->set_stock_quantity(20 + (crc32((string) $pr->get_sku()) % 31)); $pr->save();
+        update_post_meta($pr->get_id(), '_ak_stok_awal', 1);
+    }
+}
+
+// Tiga akun. Kata sandi ACAK, dibuat sekali, disimpan di berkas lokal yang diabaikan git (bukan di kode dan bukan di chat).
+$akun = [
+    'pelanggan' => ['role' => 'customer',       'email' => 'pelanggan@anugerah.test', 'nama' => ['Pelanggan', 'Contoh'], 'ket' => 'Pelanggan: belanja, lihat pesanan sendiri'],
+    'pengelola' => ['role' => 'pengelola_toko', 'email' => 'pengelola@anugerah.test', 'nama' => ['Pengelola', 'Toko'],    'ket' => 'Pengelola toko: tambah stok dan produk di /pengelola/ (tanpa wp-admin)'],
+    'sysadmin'  => ['role' => 'administrator',  'email' => 'sysadmin@anugerah.test',  'nama' => ['Admin', 'Sistem'],     'ket' => 'Admin sistem: wp-admin penuh untuk pengaturan dan pemasangan'],
+];
+$token = get_option('ak_akun_berkas');
+if (!$token) { $token = wp_generate_password(12, false); update_option('ak_akun_berkas', $token); }
+$berkas = WP_CONTENT_DIR . '/AKUN-LOKAL-' . $token . '.txt';
+$simpan = [];
+if (is_readable($berkas)) foreach (file($berkas, FILE_IGNORE_NEW_LINES) as $baris) { $c = array_map('trim', explode('|', $baris)); if (count($c) >= 4 && isset($akun[$c[0]])) $simpan[$c[0]] = $c[1]; }
+foreach ($akun as $login => $d) {
+    $u = get_user_by('login', $login);
+    $pw = $simpan[$login] ?? null;
+    if (!$u) {                                                      // akun belum ada: buat dengan kata sandi acak
+        $pw = wp_generate_password(18, false);
+        $uid = wp_insert_user(['user_login' => $login, 'user_pass' => $pw, 'user_email' => $d['email'], 'first_name' => $d['nama'][0], 'last_name' => $d['nama'][1], 'display_name' => implode(' ', $d['nama']), 'role' => $d['role']]);
+        $simpan[$login] = $pw;
+    } elseif (!$pw) {                                               // akun ada tetapi berkas hilang: setel kata sandi acak baru
+        $pw = wp_generate_password(18, false); $uid = $u->ID; wp_set_password($pw, $uid); $simpan[$login] = $pw;
+    } else {
+        $uid = $u->ID;
+        if ($pw[0] !== '(' && !wp_check_password($pw, $u->user_pass, $u->ID)) $simpan[$login] = '(diubah manual, tidak tercatat)';   // dihormati, tidak ditimpa
+    }
+    if (!is_wp_error($uid)) {
+        $wu = new WP_User($uid);
+        if (!in_array($d['role'], (array) $wu->roles, true)) $wu->set_role($d['role']);
+        if ($d['role'] === 'customer') { update_user_meta($uid, 'billing_first_name', $d['nama'][0]); update_user_meta($uid, 'billing_last_name', $d['nama'][1]); update_user_meta($uid, 'billing_email', $d['email']); update_user_meta($uid, 'billing_country', 'ID'); }
+    }
+}
+$isi = "AKUN LOKAL (hanya untuk komputer ini)\n"
+     . "Berkas ini berisi kata sandi. JANGAN di-commit ke git dan JANGAN ikut diunggah ke hosting. Ganti semua kata sandi saat situs dipasang sungguhan.\n\n"
+     . "Format: nama pengguna | kata sandi | peran | email | keterangan\n\n";
+foreach ($akun as $login => $d) $isi .= $login . ' | ' . $simpan[$login] . ' | ' . $d['role'] . ' | ' . $d['email'] . ' | ' . $d['ket'] . "\n";
+$isi .= "\nMasuk (semua akun): " . home_url('/my-account/') . "\nPanel pengelola: " . home_url('/pengelola/') . "\nWP-admin (hanya admin sistem): " . home_url('/wp-admin/') . "\n"
+      . "Catatan: akun 'admin' (kata sandi bawaan Playground) hanya untuk masuk otomatis di mesin lokal ini. Hapus sebelum situs dipasang sungguhan.\n";
+file_put_contents($berkas, $isi);
+
+// Bersihkan akun uji (email @example.test) agar basis data tetap bersih
+require_once ABSPATH . 'wp-admin/includes/user.php';
+foreach (get_users(['search' => '*@example.test', 'search_columns' => ['user_email']]) as $u) { if (!user_can($u, 'manage_options')) wp_delete_user($u->ID); }
+
+// Hapus sisa data uji pada profil admin (checkout uji menyimpan alamat penagihan ke akun yang sedang login)
+foreach (get_users(['role' => 'administrator']) as $adm) {
+    if (get_user_meta($adm->ID, 'billing_email', true) === 'uji@example.test' || get_user_meta($adm->ID, 'billing_first_name', true) === 'Uji') {
+        foreach (['billing_first_name','billing_last_name','billing_address_1','billing_city','billing_postcode','billing_phone','billing_email','billing_country','first_name','last_name'] as $k) delete_user_meta($adm->ID, $k);
+    }
+}
 // Bersihkan pesanan uji (email uji@example.test) agar basis data tetap bersih
 foreach (wc_get_orders(['billing_email' => 'uji@example.test', 'limit' => -1]) as $o) { $o->delete(true); }
 

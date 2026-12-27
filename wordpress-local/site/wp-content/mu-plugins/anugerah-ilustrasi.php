@@ -91,7 +91,7 @@ function ak_illu() {
 }
 
 function ak_art_html($product, $single = false) {
-    if (!$product || !isset(ak_emoji_map()[$product->get_sku()])) return '';
+    if (!$product) return '';
     $illu = ak_illu();
     if (isset($illu[$product->get_sku()])) {
         return '<div class="ak-art ak-art--illu' . ($single ? ' ak-art--single' : '') . '" role="img" aria-label="' . esc_attr($product->get_name()) . '">' . $illu[$product->get_sku()] . '</div>';

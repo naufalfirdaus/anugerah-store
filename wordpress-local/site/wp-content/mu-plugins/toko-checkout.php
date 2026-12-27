@@ -31,11 +31,12 @@ add_filter('woocommerce_countries_allowed_countries', function () { return ['ID'
 add_filter('woocommerce_ship_to_different_address_checked', '__return_false');
 add_filter('woocommerce_cart_needs_shipping_address', '__return_false');
 add_filter('woocommerce_checkout_fields', function ($f) {
-    unset($f['billing']['billing_company'], $f['billing']['billing_address_2'], $f['billing']['billing_state']);
+    unset($f['billing']['billing_company'], $f['billing']['billing_address_2']);
     $b = &$f['billing'];
     $b['billing_first_name'] = array_merge($b['billing_first_name'], ['label' => 'Nama depan', 'priority' => 10, 'class' => ['form-row-first']]);
     $b['billing_last_name']  = array_merge($b['billing_last_name'], ['label' => 'Nama belakang', 'required' => false, 'priority' => 20, 'class' => ['form-row-last']]);
     $b['billing_address_1']  = array_merge($b['billing_address_1'], ['label' => 'Alamat lengkap', 'type' => 'textarea', 'placeholder' => 'Nama jalan, nomor rumah, RT/RW', 'priority' => 30, 'class' => ['form-row-wide']]);
+    $b['billing_state']      = array_merge($b['billing_state'], ['label' => 'Provinsi', 'required' => true, 'priority' => 35, 'class' => ['form-row-wide', 'address-field', 'update_totals_on_change']]);
     $b['billing_city']       = array_merge($b['billing_city'], ['label' => 'Kota / Kabupaten', 'placeholder' => 'Contoh: Surabaya', 'priority' => 40, 'class' => ['form-row-first']]);
     $b['billing_postcode']   = array_merge($b['billing_postcode'], ['label' => 'Kode pos', 'required' => false, 'priority' => 50, 'class' => ['form-row-last']]);
     $b['billing_email']      = array_merge($b['billing_email'], ['label' => 'Email', 'priority' => 60, 'class' => ['form-row-wide']]);
@@ -76,7 +77,7 @@ add_filter('gettext', function ($t, $text) {
         'Shipment' => 'Pengiriman', 'Shipping to %s.' => 'Dikirim ke %s.', 'Change address' => 'Ubah alamat', 'Calculate shipping' => 'Hitung ongkir',
         'Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our [privacy_policy].' => 'Data pribadi Anda hanya dipakai untuk memproses pesanan dan mendukung pengalaman berbelanja di situs ini, sesuai [privacy_policy].',
         'Order notes' => 'Catatan pesanan', 'Notes about your order, e.g. special notes for delivery.' => 'Catatan untuk pesanan Anda, misalnya permintaan khusus pengiriman.',
-        'Choose an option' => 'Pilih opsi', 'View cart' => 'Lihat keranjang', 'Checkout' => 'Pembayaran', 'Cart' => 'Keranjang',
+        'Choose an option' => 'Pilih opsi', 'Province' => 'Provinsi', 'Select an option&hellip;' => 'Pilih provinsi&hellip;', 'State / County' => 'Provinsi', 'View cart' => 'Lihat keranjang', 'Checkout' => 'Pembayaran', 'Cart' => 'Keranjang',
     ];
     return $m[$text] ?? $t;
 }, 30, 2);
@@ -96,3 +97,15 @@ add_filter('gettext', function ($t, $text) {
     static $m = ['Postcode / ZIP:' => 'Kode pos:', 'Town / City:' => 'Kota / Kabupaten:', 'Postcode' => 'Kode pos', 'Update' => 'Perbarui', 'Shipping:' => 'Pengiriman:', 'Account number' => 'Nomor rekening', 'Account name' => 'Atas nama', 'Bank name' => 'Nama bank', 'Account Number' => 'Nomor rekening'];
     return $m[$text] ?? $t;
 }, 31, 2);
+
+// ---- Server lokal (SQLite) tidak bisa menjalankan kunci stok sementara WooCommerce: semua pesanan jadi "stok tidak cukup".
+// Dimatikan hanya pada SQLite; di hosting MySQL tetap aktif. Stok tetap dicek dan dikurangi seperti biasa.
+add_filter('woocommerce_hold_stock_for_checkout', function ($aktif) { global $wpdb; return $wpdb instanceof WP_SQLite_DB ? false : $aktif; });
+
+// ---- Aturan alamat Indonesia (skrip bawaan WooCommerce menimpa label di atas tanpa ini) ----
+add_filter('woocommerce_get_country_locale', function ($l) {
+    $l['ID']['address_1']['placeholder'] = 'Nama jalan, nomor rumah, RT/RW';
+    $l['ID']['postcode']['required'] = false;
+    $l['ID']['state']['label'] = 'Provinsi';
+    return $l;
+});

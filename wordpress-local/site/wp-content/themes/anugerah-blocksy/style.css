@@ -38,8 +38,8 @@ body { color: #333; }
 #header [data-id="logo"] { justify-content: center; }
 #header .ct-cart-item .ct-cart-total { font-size: 13px; font-weight: 700; }
 #header .ct-dynamic-count-cart { background: #C9962C; color: #fff; }
-#header .ct-header-trigger, #header .ct-header-search, #header .ct-header-account, #header .ct-header-cart > a { transition: opacity .2s; }
-#header .ct-header-trigger:hover, #header .ct-header-search:hover, #header .ct-header-account:hover, #header .ct-header-cart > a:hover { opacity: .7; }
+#header .ct-header-trigger, #header .ct-header-search, #header .ct-header-account > .ct-account-item, #header .ct-header-cart > a { transition: opacity .2s; }
+#header .ct-header-trigger:hover, #header .ct-header-search:hover, #header .ct-header-account:hover > .ct-account-item, #header .ct-header-cart > a:hover { opacity: .7; }   /* hanya ikon, bukan kotak menunya */
 
 /* ---------- Beranda ---------- */
 .ak-banner { margin: 0 !important; gap: 0 !important; }
@@ -369,3 +369,155 @@ ul.products li.product { cursor: pointer; }
 
 .woocommerce-order .woocommerce-thankyou-order-received { padding: 18px 22px 18px 56px; position: relative; }
 .woocommerce-order .woocommerce-thankyou-order-received::before, .woocommerce-order .woocommerce-thankyou-order-received > svg { left: 20px; }
+
+/* ================= Daftar akun dan halaman masuk ================= */
+.ak-daftar { max-width: 520px; margin: 16px auto 60px; padding: 38px 40px 32px; background: #fff; border: 1px solid #e8e8e8; box-shadow: 0 8px 30px -18px rgba(0,0,0,.25); }
+.ak-daftar__judul { margin: 0 0 6px; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #333; }
+.ak-daftar__judul::after { content: ''; display: block; width: 44px; height: 3px; margin: 14px auto 0; background: #C9962C; }
+.ak-daftar__sub { margin: 14px 0 22px; text-align: center; color: #777; font-size: 15px; }
+.ak-daftar__form p { margin: 0 0 16px; }
+.ak-daftar__form label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: #444; }
+.ak-daftar__form abbr { color: #c0392b; text-decoration: none; }
+.ak-daftar__form input[type="text"], .ak-daftar__form input[type="email"], .ak-daftar__form input[type="tel"], .ak-daftar__form input[type="password"] { width: 100%; height: 46px; padding: 0 14px; border: 1px solid #ccc; border-radius: 0; background: #fff; box-shadow: inset 0 1px 2px rgba(0,0,0,.05); font-size: 15px; }
+.ak-daftar__form input:focus { outline: 0; border-color: #C9962C; box-shadow: 0 0 0 3px rgba(201,150,44,.18); }
+.ak-daftar__form small { display: block; margin-top: 5px; color: #888; font-size: 12.5px; }
+.ak-daftar__baris { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.ak-daftar__kolom { position: relative; display: block; }
+.ak-daftar__kolom input { padding-right: 92px !important; }
+.ak-daftar__mata { position: absolute; right: 0; top: 0; height: 46px; padding: 0 14px; border: 0; background: transparent; color: #8E6B17; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ak-daftar__setuju label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 14px; color: #555; }
+.ak-daftar__setuju input { margin-top: 3px; accent-color: #C9962C; }
+.ak-daftar__setuju a { color: #8E6B17; text-decoration: underline; text-underline-offset: 3px; }
+.ak-daftar__jebakan { position: absolute !important; left: -9999px !important; height: 0; overflow: hidden; }
+.ak-daftar__btn { display: block; width: 100%; padding: 15px 20px; border: 0; border-radius: 0; background: #C9962C; color: #fff !important; font-size: 17px; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; transition: background .2s; }
+.ak-daftar__btn:hover { background: #8E6B17; }
+.ak-daftar__btn:disabled { opacity: .65; cursor: wait; }
+.ak-daftar__masuk { margin: 20px 0 0; text-align: center; font-size: 14.5px; color: #666; }
+.ak-daftar__masuk a { color: #8E6B17; font-weight: 700; }
+.ak-daftar--info { text-align: center; }
+.ak-daftar .woocommerce-error, .ak-daftar .woocommerce-message { margin: 0 0 20px; padding: 13px 16px; list-style: none; font-size: 14.5px; border-left: 4px solid #c0392b; background: #fdf3f2; color: #7b241c; }
+.ak-daftar .woocommerce-message { border-left-color: #3E7C74; background: #eef6f4; color: #1f4d48; }
+.ak-daftar .woocommerce-error li { margin: 0; }
+.ak-daftar .woocommerce-error::before, .ak-daftar .woocommerce-message::before { display: none; }
+.ak-daftar .woocommerce-error a { color: inherit; text-decoration: underline; }
+@media (max-width: 560px) { .ak-daftar { padding: 28px 20px 24px; border-left: 0; border-right: 0; box-shadow: none; } .ak-daftar__baris { grid-template-columns: 1fr; } }
+
+/* halaman Akun Saya untuk tamu: hanya formulir masuk (daftar lewat halaman khusus) */
+.woocommerce-account:not(.logged-in) #customer_login { display: block; max-width: 460px; margin: 16px auto 60px; }
+.woocommerce-account #customer_login .u-column2 { display: none; }
+.woocommerce-account #customer_login .u-column1 { float: none; width: 100%; padding: 36px 38px 30px; background: #fff; border: 1px solid #e8e8e8; box-shadow: 0 8px 30px -18px rgba(0,0,0,.25); }
+.woocommerce-account #customer_login h2 { margin: 0 0 18px; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #333; }
+.woocommerce-account #customer_login form.login { border: 0; padding: 0; margin: 0; }
+.woocommerce-account #customer_login .woocommerce-button, .woocommerce-account #customer_login button[name="login"] { display: block; width: 100%; padding: 14px 20px; border: 0; border-radius: 0; background: #C9962C; color: #fff; font-size: 17px; font-weight: 700; }
+.woocommerce-account #customer_login button[name="login"]:hover { background: #8E6B17; }
+.woocommerce-account #customer_login input.input-text { height: 46px; border: 1px solid #ccc; border-radius: 0; }
+.woocommerce-account .woocommerce-MyAccount-navigation ul { list-style: none; margin: 0; padding: 0; }
+.woocommerce-account .woocommerce-MyAccount-navigation li a { display: block; padding: 12px 14px; border-bottom: 1px solid #ececec; color: #444; font-weight: 500; text-decoration: none; }
+.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a, .woocommerce-account .woocommerce-MyAccount-navigation li a:hover { color: #C9962C; border-bottom-color: #C9962C; }
+
+.ak-akun__selamat { margin: 0 0 20px; padding: 14px 18px; border-left: 4px solid #3E7C74; background: #eef6f4; color: #1f4d48; }
+.ak-akun__sapa { font-size: 18px; }
+
+/* ================= Dropdown ikon akun (pelanggan masuk) ================= */
+#header .ct-header-account { position: relative; }
+#header .ct-header-account-dropdown { top: calc(100% + 14px) !important; right: -18px !important; left: auto !important; min-width: 250px; margin: 0; padding: 6px 0; list-style: none; background: #fff !important; border: 0; border-radius: 0; box-shadow: 0 6px 24px rgba(0,0,0,.28); transform: none; }
+#header .ct-header-account-dropdown::before { content: ''; position: absolute; top: -8px; right: 26px; width: 16px; height: 16px; background: #fff; transform: rotate(45deg); box-shadow: -2px -2px 3px rgba(0,0,0,.08); }
+#header .ct-header-account-dropdown li { margin: 0; padding: 0; }
+#header .ct-header-account-dropdown .ct-menu-link, #header .ct-header-account-dropdown a { display: block; padding: 12px 22px; color: #444 !important; font-size: 14.5px; font-weight: 500; text-decoration: none; background: transparent !important; transition: background .15s, color .15s; }
+#header .ct-header-account-dropdown a:hover { background: #faf7ef !important; color: #C9962C !important; }
+#header .ct-header-account-dropdown svg { fill: #444; }
+#header .ct-header-account-user-info .ct-menu-link { display: flex; align-items: center; gap: 12px; padding: 16px 22px 12px; }
+#header .ct-header-account-user-info b { display: block; color: #222; font-size: 15px; font-weight: 700; }
+#header .ct-header-account-user-info small { display: block; color: #888; font-size: 12.5px; font-weight: 400; word-break: break-all; }
+#header .ct-header-account-divider { height: 1px; margin: 6px 0; background: #eee; list-style: none; }
+#header .ct-header-account-dropdown li:last-child a { color: #8a8a8a !important; }
+#header .ct-header-account-dropdown::before { left: auto !important; inset-inline-start: auto !important; right: 28px !important; }
+
+/* Tampilkan kotak menu akun murni lewat CSS. Aturan bawaan Blocksy menunggu JS menambahkan data-placement;
+   bila JS belum selesai dimuat, kotak tidak pernah muncul walau mouse sudah di atas ikon. */
+#header .ct-header-account:hover > .ct-header-account-dropdown,
+#header .ct-header-account:focus-within > .ct-header-account-dropdown { opacity: 1 !important; visibility: visible !important; transform: translate3d(0, 0, 0) !important; }
+/* jembatan tak terlihat agar kotak tidak menutup saat mouse melewati celah antara ikon dan kotak */
+#header .ct-header-account-dropdown::after { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 20px; }
+
+/* ================= Menu samping halaman Akun Saya =================
+   Bawaan Blocksy memberi item aktif/disorot latar emas (warna aksen), sementara aturan lama saya memberi tulisannya emas juga,
+   sehingga tulisan "tenggelam". Diganti: latar gading lembut, tulisan emas tua, dan garis emas di sisi kiri. */
+.woocommerce-account .woocommerce-MyAccount-navigation li a { display: flex; align-items: center; gap: 12px; padding: 15px 18px; background: transparent !important; color: #444 !important; border-bottom: 1px solid #ececec; box-shadow: none; transition: background .15s, color .15s, box-shadow .15s; }
+.woocommerce-account .woocommerce-MyAccount-navigation li a svg { fill: currentColor; color: inherit; flex: 0 0 auto; }
+.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a,
+.woocommerce-account .woocommerce-MyAccount-navigation li a:hover,
+.woocommerce-account .woocommerce-MyAccount-navigation li a:focus-visible { background: #faf7ef !important; color: #8E6B17 !important; border-bottom-color: #ececec; box-shadow: inset 3px 0 0 #C9962C; }
+.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a { font-weight: 700; }
+label[for="account_last_name"] .required, label[for="account_last_name"] abbr.required { display: none; }
+
+/* ================= Panel Pengelola ================= */
+.ak-panel { max-width: 1080px; margin: 10px auto 60px; }
+.ak-panel__kepala { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin-bottom: 18px; }
+.ak-panel h2 { margin: 0 0 4px; font-size: 24px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: #333; }
+.ak-panel__kepala p { margin: 0; color: #666; }
+.ak-panel__ringkas { display: flex; gap: 10px; }
+.ak-panel__ringkas span { padding: 8px 14px; background: #fff; border: 1px solid #e6e6e6; font-size: 14px; color: #555; }
+.ak-panel__ringkas b { font-size: 18px; color: #222; margin-right: 4px; }
+.ak-panel__ringkas .is-tipis b { color: #a8710a; } .ak-panel__ringkas .is-habis b { color: #b03a2e; }
+.ak-panel__notif { margin: 0 0 18px; padding: 13px 16px; border-left: 4px solid #3E7C74; background: #eef6f4; color: #1f4d48; }
+.ak-panel__notif--galat { border-left-color: #c0392b; background: #fdf3f2; color: #7b241c; }
+.ak-panel__notif--info { border-left-color: #C9962C; background: #fbf5e6; color: #6b5316; }
+.ak-panel__notif a { color: inherit; text-decoration: underline; }
+.ak-panel__kartu { margin: 0 0 26px; padding: 26px 28px; background: #fff; border: 1px solid #e6e6e6; box-shadow: 0 8px 30px -22px rgba(0,0,0,.3); }
+.ak-panel__kartu h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #444; }
+.ak-panel__bantu { margin: 0 0 14px; color: #777; font-size: 14px; }
+.ak-panel__cari { width: 100%; max-width: 380px; height: 42px; margin: 0 0 14px; padding: 0 14px; border: 1px solid #ccc; border-radius: 0; background: #fff; }
+.ak-panel__tabel { overflow-x: auto; margin-bottom: 18px; }
+.ak-panel__kartu[hidden] { display: none; }
+.ak-panel__kartu--tambah { border-color: #C9962C; scroll-margin-top: 140px; }
+.ak-panel__judul { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ak-panel__judul h3 { margin: 0; }
+.ak-panel__baru { padding: 11px 20px; border: 0; background: #C9962C; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+.ak-panel__baru:hover { background: #a87d1f; }
+button.ak-panel__batal { padding: 0; border: 0; background: none; cursor: pointer; }
+.ak-panel__hal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ak-panel__info { color: #777; font-size: 13.5px; }
+.ak-panel__hal nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.ak-panel__hal button { min-width: 38px; height: 38px; padding: 0 12px; border: 1px solid #ddd; background: #fff; color: #444; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.ak-panel__hal button:hover:not(:disabled), .ak-panel__hal button:focus-visible { border-color: #C9962C; color: #8E6B17; }
+.ak-panel__hal button.is-aktif, .ak-panel__hal button.is-aktif:hover { background: #C9962C; border-color: #C9962C; color: #fff; }
+.ak-panel__hal button:disabled { opacity: .4; cursor: default; }
+.ak-panel__tabel table { width: 100%; min-width: 760px; border-collapse: collapse; }
+.ak-panel__tabel th { padding: 0 10px 10px; text-align: left; font-size: 13px; text-transform: uppercase; letter-spacing: .03em; color: #666; border-bottom: 3px solid #e4e4e4; }
+.ak-panel__tabel td { padding: 10px; border-bottom: 1px solid #eee; vertical-align: middle; font-size: 14.5px; }
+.ak-panel__tabel td strong { display: block; color: #333; font-weight: 500; }
+.ak-panel__tabel td small { color: #999; font-size: 12px; }
+.ak-panel__tabel .ak-panel__harga { white-space: nowrap; } .ak-panel__tabel s { color: #999; }
+.ak-panel__form input:focus, .ak-panel__form select:focus, .ak-panel__form textarea:focus { outline: 0; border-color: #C9962C; box-shadow: 0 0 0 3px rgba(201,150,44,.18); }
+.ak-stok { display: inline-block; min-width: 54px; padding: 3px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; text-align: center; }
+.ak-stok--ok { background: #e8f3ee; color: #1f6b4a; } .ak-stok--tipis { background: #fbf0d9; color: #8a5a00; } .ak-stok--habis { background: #fbe3e0; color: #a32e22; } .ak-stok--tanpa { background: #eee; color: #777; }
+.ak-panel__form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.ak-panel__form p { margin: 0 0 16px; } .ak-panel__form p.lebar { grid-column: 1 / -1; }
+.ak-panel__form label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: #444; }
+.ak-panel__form abbr { color: #c0392b; text-decoration: none; }
+.ak-panel__form input[type="text"], .ak-panel__form input[type="number"], .ak-panel__form select, .ak-panel__form textarea { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid #ccc; border-radius: 0; background: #fff; font-size: 15px; }
+.ak-panel__form input[type="file"] { width: 100%; padding: 8px 0; }
+.ak-panel--kunci { max-width: 520px; padding: 36px; margin: 20px auto 60px; text-align: center; background: #fff; border: 1px solid #e6e6e6; }
+@media (max-width: 700px) { .ak-panel__form { grid-template-columns: 1fr; } .ak-panel__kartu { padding: 20px 16px; } .ak-panel__ringkas { flex-wrap: wrap; } }
+
+/* Panel Pengelola: ubah dan hapus produk */
+.ak-panel__tabel th:last-child, .ak-panel__tabel td:last-child { width: 80px; text-align: center; }
+.ak-panel__ubah { display: inline-block; padding: 7px 14px; border: 1px solid #C9962C; color: #8E6B17; font-size: 13.5px; font-weight: 700; text-decoration: none; transition: background .15s, color .15s; }
+.ak-panel__ubah:hover { background: #C9962C; color: #fff; }
+.ak-panel__kartu--ubah { border-color: #C9962C; box-shadow: 0 0 0 3px rgba(201,150,44,.14); }
+.ak-panel__foto { display: block; width: 90px; height: 90px; object-fit: cover; border: 1px solid #e6e6e6; }
+.ak-panel__cek { display: inline-flex !important; align-items: center; gap: 8px; margin: 0 !important; font-weight: 400 !important; color: #555; cursor: pointer; }
+.ak-panel__aksi { display: flex; align-items: center; gap: 18px; }
+.ak-panel__aksi .ak-daftar__btn { width: auto; min-width: 220px; }
+.ak-panel__batal { color: #777; text-decoration: underline; text-underline-offset: 3px; }
+.ak-panel__bahaya { margin-top: 26px; padding: 18px 20px; border: 1px dashed #d9a3a0; background: #fdf7f6; }
+.ak-panel__bahaya h4 { margin: 0 0 4px; font-size: 15px; color: #a32e22; text-transform: uppercase; letter-spacing: .03em; }
+.ak-panel__hapus { margin-left: 12px; padding: 9px 18px; border: 0; background: #b03a2e; color: #fff; font-weight: 700; cursor: pointer; transition: background .15s; }
+.ak-panel__hapus:hover { background: #8c2a20; }
+
+/* Ongkir: berat paket dan isian ukuran produk */
+.ak-panel__ukuran { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 14px; }
+.ak-panel__ukuran small { grid-column: 1 / -1; color: #888; font-size: 12.5px; }
+@media (max-width: 640px) { .ak-panel__ukuran { grid-template-columns: repeat(2, 1fr); } }
+tr.ak-berat small { display: block; color: #888; font-size: 12px; }

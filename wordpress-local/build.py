@@ -111,6 +111,12 @@ AYAT_HARIAN = [
     "Mazmur 90:12",
 ]
 
+# ---------- Berat (gram) dan ukuran kemasan (cm: p, l, t). CONTOH, ukur ulang barang asli. ----------
+DIM_KATEGORI = {
+    "Alkitab": (700, 22, 15, 5), "Buku Rohani": (350, 21, 14, 3), "Perhiasan Rohani": (100, 10, 8, 4),
+    "Merchandise": (250, 20, 15, 5), "Dekorasi Rumah": (900, 35, 25, 6), "Paket Hadiah": (1500, 30, 25, 12),
+}
+
 # ---------- CSV untuk impor manual ----------
 with open(os.path.join(HERE, "..", "produk-woocommerce.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
@@ -119,14 +125,19 @@ with open(os.path.join(HERE, "..", "produk-woocommerce.csv"), "w", newline="", e
         w.writerow(["simple", sku, n, 1, ft, d, pr, c, 1])
 
 # ---------- Blueprint ----------
-items = [dict(sku=s, name=n, desc=d, price=str(pr), cat=c, feat=bool(ft), sale=str(SALE.get(s, ""))) for s, n, d, pr, c, e, ft in P]
+items = [dict(sku=s, name=n, desc=d, price=str(pr), cat=c, feat=bool(ft), sale=str(SALE.get(s, "")), dim=DIM_KATEGORI[c]) for s, n, d, pr, c, e, ft in P]
 items_json = json.dumps(items, ensure_ascii=False).replace("\\", "\\\\").replace("'", "\\'")
 products_php = r"""<?php /* ANUGERAH-PRODUK */
 require_once '/wordpress/wp-load.php';
 if (!class_exists('WC_Product_Simple')) { echo 'WooCommerce belum aktif'; return; }
 $items = json_decode('%s', true);
+if (!defined('AK_SEEDING')) define('AK_SEEDING', true);   // penanda: simpanan ini dari skrip, bukan dari pengguna
 foreach ($items as $i) {
   $pid = wc_get_product_id_by_sku($i['sku']);
+  if ($pid && ($x = wc_get_product($pid)) && $x->get_weight() === '') {          // lengkapi berat/ukuran yang masih kosong
+    $x->set_weight($i['dim'][0] / 1000); $x->set_length($i['dim'][1]); $x->set_width($i['dim'][2]); $x->set_height($i['dim'][3]); $x->save();
+  }
+  if ($pid && get_post_meta($pid, '_ak_diubah', true)) continue;   // sudah diubah pengelola/admin: jangan ditimpa
   $term = term_exists($i['cat'], 'product_cat');
   if (!$term) $term = wp_insert_term($i['cat'], 'product_cat');
   $p = $pid ? wc_get_product($pid) : new WC_Product_Simple();
@@ -134,6 +145,8 @@ foreach ($items as $i) {
   $p->set_regular_price($i['price']); $p->set_sale_price($i['sale']); $p->set_short_description($i['desc']);
   $p->set_description($i['desc']); $p->set_featured($i['feat']);
   $p->set_category_ids([(int)$term['term_id']]);
+  if (!$pid) { $p->set_manage_stock(true); $p->set_stock_quantity(20 + (crc32($i['sku']) %% 31)); }   // stok awal contoh, hanya saat dibuat
+  if (!$pid) { $p->set_weight($i['dim'][0] / 1000); $p->set_length($i['dim'][1]); $p->set_width($i['dim'][2]); $p->set_height($i['dim'][3]); }
   $p->set_status('publish'); $p->save();
 }
 """ % items_json
@@ -143,7 +156,6 @@ bp = {
     "$schema": "https://playground.wordpress.net/blueprint-schema.json",
     "landingPage": "/",
     "preferredVersions": {"php": "8.3", "wp": "latest"},
-    "login": True,
     "steps": [
         # WooCommerce hanya diunduh saat belum ada di disk, supaya start tidak bergantung pada jaringan
         ({"step": "runPHP", "code": "<?php require_once '/wordpress/wp-load.php'; require_once ABSPATH . 'wp-admin/includes/plugin.php'; if (!is_plugin_active('woocommerce/woocommerce.php')) { activate_plugin('woocommerce/woocommerce.php'); }"}
@@ -153,7 +165,10 @@ bp = {
         {"step": "runPHP", "code": "<?php /* ANUGERAH-SETUP */ ?>" + setup},
     ],
 }
+bp["login"] = True                                    # mode biasa: otomatis masuk sebagai admin
 json.dump(bp, open(os.path.join(HERE, "blueprint.json"), "w"), ensure_ascii=False, indent=1)
+bp_tamu = dict(bp); bp_tamu.pop("login", None)       # mode tamu (TANPA_LOGIN=1): untuk menguji sebagai pengunjung/pelanggan
+json.dump(bp_tamu, open(os.path.join(HERE, "blueprint-tamu.json"), "w"), ensure_ascii=False, indent=1)
 
 # ---------- mu-plugin ilustrasi ----------
 cat_php = ",\n".join("        '%s' => ['%s', '%s', '%s']" % (k, *v) for k, v in CATS.items())
@@ -192,7 +207,7 @@ function ak_illu() {
 }
 
 function ak_art_html($product, $single = false) {
-    if (!$product || !isset(ak_emoji_map()[$product->get_sku()])) return '';
+    if (!$product) return '';
     $illu = ak_illu();
     if (isset($illu[$product->get_sku()])) {
         return '<div class="ak-art ak-art--illu' . ($single ? ' ak-art--single' : '') . '" role="img" aria-label="' . esc_attr($product->get_name()) . '">' . $illu[$product->get_sku()] . '</div>';

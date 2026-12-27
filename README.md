@@ -23,6 +23,29 @@ bila belum ada.
 - `wordpress-local/site/wp-content/mu-plugins`: ilustrasi produk, renungan harian, teks Indonesia, ongkir.
 - `produk-woocommerce.csv`: daftar produk untuk impor WooCommerce.
 
+
+## Akun dan peran
+Tiga akun disiapkan otomatis oleh `setup.php` dengan kata sandi **acak** yang disimpan di
+`wordpress-local/site/wp-content/AKUN-LOKAL-<acak>.txt` (diabaikan git; jangan di-commit atau diunggah).
+
+| Akun | Peran | Kegunaan |
+|---|---|---|
+| `pelanggan` | Customer | Berbelanja dan melihat pesanan sendiri |
+| `pengelola` | Pengelola Toko | Menambah, mengubah (termasuk stok), dan menghapus produk lewat `/pengelola/`, tanpa akses wp-admin (dialihkan otomatis) |
+| `sysadmin` | Administrator | wp-admin penuh untuk pengaturan dan pemasangan |
+
+Akun `admin` (kata sandi bawaan Playground) hanya untuk masuk otomatis di mesin lokal. Hapus sebelum situs dipasang sungguhan.
+Untuk menguji sebagai pengunjung atau pelanggan: `TANPA_LOGIN=1 ./start.sh`.
+
+## Ongkir ekspedisi
+Pelanggan memilih JNE, J&T, Lion Parcel, atau TIKI di keranjang dan checkout. Ongkir = tarif per kg (menurut provinsi tujuan,
+dihitung dari Jakarta) x berat tagih. Berat tagih adalah yang lebih besar antara berat asli dan berat volume (P x L x T / 6000),
+dibulatkan ke atas dengan toleransi 0,3 kg. Berat dan ukuran diisi di `/pengelola/`.
+
+**Semua tarif, batas berat, batas ukuran, serta berat produk bawaan adalah contoh**, bukan tarif resmi ekspedisi.
+Ubah tarif di wp-admin: WooCommerce > Pengaturan > Pengiriman > Seluruh Indonesia > Ekspedisi.
+Pesanan di atas Rp300.000 tetap gratis ongkir dengan ekspedisi pilihan pelanggan.
+
 ## Catatan
 Renungan Harian mengambil teks ayat dari AYT (Alkitab Yang Terbuka, Yayasan Lembaga SABDA) lewat https://api.ayt.co.
 Situs hanya menyimpan daftar referensi (`AYAT_HARIAN` di `build.py`); tidak ada teks buatan sendiri.
