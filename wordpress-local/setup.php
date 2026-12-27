@@ -14,7 +14,7 @@ global $wpdb; $wpdb->query("DELETE FROM {$wpdb->prefix}woocommerce_sessions");
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 if (!is_plugin_active('blocksy-companion/blocksy-companion.php')) { activate_plugin('blocksy-companion/blocksy-companion.php'); }
 switch_theme('anugerah-blocksy');
-update_option('ak_wa', $WA);
+add_option('ak_wa', $WA);   // nomor WhatsApp admin diubah di /pengelola/, jangan ditimpa
 update_option('permalink_structure', '/%postname%/');
 update_option('blogname', $NAMA);
 update_option('blogdescription', 'Alkitab, buku rohani, perhiasan, dan merchandise untuk keluarga Kristen');
@@ -292,7 +292,7 @@ foreach (wc_get_products(['limit' => -1, 'status' => 'publish', 'type' => 'simpl
 $akun = [
     'pelanggan' => ['role' => 'customer',       'email' => 'pelanggan@anugerah.test', 'nama' => ['Pelanggan', 'Contoh'], 'ket' => 'Pelanggan: belanja, lihat pesanan sendiri'],
     'pengelola' => ['role' => 'pengelola_toko', 'email' => 'pengelola@anugerah.test', 'nama' => ['Pengelola', 'Toko'],    'ket' => 'Pengelola toko: tambah stok dan produk di /pengelola/ (tanpa wp-admin)'],
-    'sysadmin'  => ['role' => 'administrator',  'email' => 'sysadmin@anugerah.test',  'nama' => ['Admin', 'Sistem'],     'ket' => 'Admin sistem: wp-admin penuh untuk pengaturan dan pemasangan'],
+    'sysadmin'  => ['role' => 'administrator',  'email' => function_exists('ak_email_admin') && is_email(ak_email_admin()) ? ak_email_admin() : 'sysadmin@anugerah.test',  'nama' => ['Admin', 'Sistem'],     'ket' => 'Admin sistem: wp-admin penuh untuk pengaturan dan pemasangan'],
 ];
 $token = get_option('ak_akun_berkas');
 if (!$token) { $token = wp_generate_password(12, false); update_option('ak_akun_berkas', $token); }
@@ -315,7 +315,7 @@ foreach ($akun as $login => $d) {
     if (!is_wp_error($uid)) {
         $wu = new WP_User($uid);
         if (!in_array($d['role'], (array) $wu->roles, true)) $wu->set_role($d['role']);
-        if ($d['role'] === 'customer') { update_user_meta($uid, 'billing_first_name', $d['nama'][0]); update_user_meta($uid, 'billing_last_name', $d['nama'][1]); update_user_meta($uid, 'billing_email', $d['email']); update_user_meta($uid, 'billing_country', 'ID'); }
+        if ($d['role'] === 'customer') foreach (['billing_first_name' => $d['nama'][0], 'billing_last_name' => $d['nama'][1], 'billing_email' => $d['email'], 'billing_country' => 'ID'] as $k => $v) add_user_meta($uid, $k, $v, true);   // hanya bila belum ada
     }
 }
 $isi = "AKUN LOKAL (hanya untuk komputer ini)\n"
@@ -325,6 +325,15 @@ foreach ($akun as $login => $d) $isi .= $login . ' | ' . $simpan[$login] . ' | '
 $isi .= "\nMasuk (semua akun): " . home_url('/my-account/') . "\nPanel pengelola: " . home_url('/pengelola/') . "\nWP-admin (hanya admin sistem): " . home_url('/wp-admin/') . "\n"
       . "Catatan: akun 'admin' (kata sandi bawaan Playground) hanya untuk masuk otomatis di mesin lokal ini. Hapus sebelum situs dipasang sungguhan.\n";
 file_put_contents($berkas, $isi);
+
+// Halaman status pembayaran
+if (!get_page_by_path('bayar')) wp_insert_post(['post_title' => 'Status Pembayaran', 'post_name' => 'bayar', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:shortcode -->[ak_bayar]<!-- /wp:shortcode -->']);
+
+// Email akun admin sistem mengikuti EMAIL-LOKAL.php (bila ada)
+if (function_exists('ak_email_admin') && ($s = get_user_by('login', 'sysadmin')) && $s->user_email !== ak_email_admin() && !email_exists(ak_email_admin())) {
+    add_filter('send_email_change_email', '__return_false');
+    wp_update_user(['ID' => $s->ID, 'user_email' => ak_email_admin()]);
+}
 
 // Bersihkan akun uji (email @example.test) agar basis data tetap bersih
 require_once ABSPATH . 'wp-admin/includes/user.php';

@@ -521,3 +521,40 @@ button.ak-panel__batal { padding: 0; border: 0; background: none; cursor: pointe
 .ak-panel__ukuran small { grid-column: 1 / -1; color: #888; font-size: 12.5px; }
 @media (max-width: 640px) { .ak-panel__ukuran { grid-template-columns: repeat(2, 1fr); } }
 tr.ak-berat small { display: block; color: #888; font-size: 12px; }
+
+.ak-selamat { margin: 0; padding: 10px 16px; background: #e8f3ec; color: #1f6b45; text-align: center; font-weight: 600; }
+
+.woocommerce-checkout .woocommerce-additional-fields { margin-top: 28px; }
+
+/* Keranjang pilihan */
+.ak-pilih { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13.5px; color: #666; cursor: pointer; }
+.ak-pilih input { width: 19px; height: 19px; accent-color: #C9962C; }
+.cart_totals > table, .cart_totals > h2 { display: none; }
+.ak-ringkas-pilih p { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 6px; font-size: 17px; }
+.ak-ringkas-pilih small { display: block; color: #888; margin-bottom: 14px; }
+.ak-ringkas-pilih .checkout-button.disabled { opacity: .45; cursor: default; }
+/* Halaman pembayaran */
+.ak-bayar { max-width: 640px; margin: 0 auto; }
+.ak-bayar__tahap { display: flex; gap: 6px; padding: 0; margin: 0 0 24px; list-style: none; }
+.ak-bayar__tahap li { flex: 1; padding: 8px 4px; border-bottom: 4px solid #ddd; color: #999; font-size: 13px; font-weight: 700; text-align: center; }
+.ak-bayar__tahap li.is-kini { border-color: #C9962C; color: #8E6B17; }
+.ak-bayar__tahap li.is-lewat { border-color: #2f8f5b; color: #1f6b45; }
+.ak-bayar__batas { padding: 12px 16px; background: #fdf6e6; border-left: 4px solid #C9962C; }
+.ak-bayar__ringkas, .ak-bayar__rek { padding: 16px 20px; margin-bottom: 18px; background: #fff; border: 1px solid #e6e6e6; }
+.ak-bayar__ringkas p { display: flex; justify-content: space-between; margin: 0 0 8px; }
+.ak-bayar__total { font-size: 22px; }
+.ak-bayar__rek span, .ak-bayar__rek small { display: block; color: #777; }
+.ak-bayar__rek strong { display: block; font-size: 24px; letter-spacing: .04em; color: #222; }
+.ak-bayar__form { display: grid; gap: 10px; }
+.ak-bayar__wa { display: block; padding: 15px; margin-bottom: 20px; background: #1fae54; color: #fff !important; font-weight: 700; text-align: center; text-decoration: none; }
+.ak-bayar__ulang summary { cursor: pointer; margin-bottom: 12px; color: #777; }
+/* Pesanan di panel pengelola */
+.ak-pesanan__aksi { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.ak-pesanan__aksi form { margin: 0; }
+.ak-pesanan__btn { padding: 7px 12px; border: 1px solid #ccc; background: #fff; color: #444; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ak-pesanan__btn--terima, .ak-pesanan__btn--selesai { background: #2f8f5b; border-color: #2f8f5b; color: #fff; }
+.ak-pesanan__btn--batal, .ak-pesanan__btn--tolak { color: #a32e22; border-color: #d9a3a0; }
+#pesanan .ak-panel__tabel td:last-child, #pesanan .ak-panel__tabel th:last-child { width: auto; text-align: right; }
+#pesanan tr.is-sorot { background: #fdf6e6; }
+.ak-pesanan__wa { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ak-pesanan__wa input { max-width: 220px; }

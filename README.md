@@ -46,6 +46,18 @@ dibulatkan ke atas dengan toleransi 0,3 kg. Berat dan ukuran diisi di `/pengelol
 Ubah tarif di wp-admin: WooCommerce > Pengaturan > Pengiriman > Seluruh Indonesia > Ekspedisi.
 Pesanan di atas Rp300.000 tetap gratis ongkir dengan ekspedisi pilihan pelanggan.
 
+## Login dan email
+- Setelah masuk atau mendaftar, pengguna dibawa ke beranda.
+- Email: akun baru (ke pelanggan dan admin) serta pesanan baru (ke pelanggan dan admin).
+- Salin `wordpress-local/site/wp-content/EMAIL-CONTOH.php` menjadi `EMAIL-LOKAL.php` (diabaikan git), isi alamat admin dan Sandi Aplikasi Gmail.
+  Tanpa sandi, email tidak dikirim dan hanya dicatat di `wp-content/EMAIL-LOKAL-kotak.php`.
+
+## Keranjang dan pembayaran
+- Keranjang maksimal 99 barang. Pelanggan mencentang barang yang mau dipesan; sisanya tetap di keranjang.
+- Stok berkurang saat pesanan dibuat. Tanpa bukti transfer dalam 12 jam, pesanan batal dan stok kembali.
+- Pelanggan mengunggah bukti di `/bayar/`, admin memverifikasi di `/pengelola/` (Pesanan berjalan). Nomor WhatsApp admin juga diatur di sana.
+- Bukti transfer disimpan di `wp-content/bukti-transfer/` (diabaikan git, tidak bisa dibuka lewat alamat web).
+
 ## Catatan
 Renungan Harian mengambil teks ayat dari AYT (Alkitab Yang Terbuka, Yayasan Lembaga SABDA) lewat https://api.ayt.co.
 Situs hanya menyimpan daftar referensi (`AYAT_HARIAN` di `build.py`); tidak ada teks buatan sendiri.

@@ -28,8 +28,14 @@ add_action('woocommerce_after_cart_table', function () {
 
 // ---- Checkout ringkas untuk Indonesia ----
 add_filter('woocommerce_countries_allowed_countries', function () { return ['ID' => 'Indonesia']; });
-add_filter('woocommerce_ship_to_different_address_checked', '__return_false');
-add_filter('woocommerce_cart_needs_shipping_address', '__return_false');
+// "Kirim ke alamat lain" otomatis tercentang bila alamat pengiriman tersimpan berbeda dari alamat penagihan
+add_filter('woocommerce_ship_to_different_address_checked', function () {
+    $c = WC()->customer;
+    if (!$c || $c->get_shipping_address_1() === '') return false;
+    foreach (['first_name', 'last_name', 'address_1', 'city', 'state', 'postcode'] as $k)
+        if (trim($c->{"get_shipping_$k"}()) !== trim($c->{"get_billing_$k"}())) return 1;
+    return false;
+});
 add_filter('woocommerce_checkout_fields', function ($f) {
     unset($f['billing']['billing_company'], $f['billing']['billing_address_2']);
     $b = &$f['billing'];
@@ -41,6 +47,13 @@ add_filter('woocommerce_checkout_fields', function ($f) {
     $b['billing_postcode']   = array_merge($b['billing_postcode'], ['label' => 'Kode pos', 'required' => false, 'priority' => 50, 'class' => ['form-row-last']]);
     $b['billing_email']      = array_merge($b['billing_email'], ['label' => 'Email', 'priority' => 60, 'class' => ['form-row-wide']]);
     $b['billing_phone']      = array_merge($b['billing_phone'], ['label' => 'Telepon / WhatsApp', 'priority' => 70, 'class' => ['form-row-wide']]);
+    // alamat pengiriman: susunan yang sama dengan alamat penagihan
+    unset($f['shipping']['shipping_company'], $f['shipping']['shipping_address_2']);
+    foreach (['first_name', 'last_name', 'address_1', 'state', 'city', 'postcode'] as $k) {
+        foreach (['label', 'type', 'placeholder', 'priority', 'class', 'required'] as $x)
+            if (isset($b["billing_$k"][$x])) $f['shipping']["shipping_$k"][$x] = $b["billing_$k"][$x];
+    }
+    $f['shipping']['shipping_phone'] = ['label' => 'Telepon penerima', 'type' => 'tel', 'required' => false, 'priority' => 70, 'class' => ['form-row-wide'], 'validate' => ['phone']];
     $f['order']['order_comments']['label'] = 'Catatan pesanan';
     $f['order']['order_comments']['placeholder'] = 'Contoh: tolong dikemas sebagai kado';
     return $f;
@@ -77,7 +90,7 @@ add_filter('gettext', function ($t, $text) {
         'Shipment' => 'Pengiriman', 'Shipping to %s.' => 'Dikirim ke %s.', 'Change address' => 'Ubah alamat', 'Calculate shipping' => 'Hitung ongkir',
         'Your personal data will be used to process your order, support your experience throughout this website, and for other purposes described in our [privacy_policy].' => 'Data pribadi Anda hanya dipakai untuk memproses pesanan dan mendukung pengalaman berbelanja di situs ini, sesuai [privacy_policy].',
         'Order notes' => 'Catatan pesanan', 'Notes about your order, e.g. special notes for delivery.' => 'Catatan untuk pesanan Anda, misalnya permintaan khusus pengiriman.',
-        'Choose an option' => 'Pilih opsi', 'Province' => 'Provinsi', 'Select an option&hellip;' => 'Pilih provinsi&hellip;', 'State / County' => 'Provinsi', 'View cart' => 'Lihat keranjang', 'Checkout' => 'Pembayaran', 'Cart' => 'Keranjang',
+        'Choose an option' => 'Pilih opsi', 'Ship to a different address?' => 'Kirim ke alamat yang berbeda?', 'Province' => 'Provinsi', 'Select an option&hellip;' => 'Pilih provinsi&hellip;', 'State / County' => 'Provinsi', 'View cart' => 'Lihat keranjang', 'Checkout' => 'Pembayaran', 'Cart' => 'Keranjang',
     ];
     return $m[$text] ?? $t;
 }, 30, 2);

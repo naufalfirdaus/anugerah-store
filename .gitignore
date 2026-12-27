@@ -20,3 +20,5 @@ skills-lock.json
 snapshots/
 .env
 .DS_Store
+wordpress-local/site/wp-content/EMAIL-LOKAL*.php
+wordpress-local/site/wp-content/bukti-transfer/

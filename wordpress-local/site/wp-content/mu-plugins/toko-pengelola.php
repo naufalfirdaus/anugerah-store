@@ -17,7 +17,7 @@ add_action('init', function () {
     if ($adm && !$adm->has_cap(AK_CAP)) $adm->add_cap(AK_CAP);
 });
 
-/* ---------- Pengelola tidak masuk wp-admin; setelah masuk diarahkan ke panel ---------- */
+/* ---------- Pengelola tidak masuk wp-admin; halaman admin dialihkan ke panel ---------- */
 add_action('admin_init', function () {
     if (wp_doing_ajax()) return;
     global $pagenow;
@@ -32,8 +32,6 @@ add_action('init', function () {
     if (ak_adalah_pengelola() && !current_user_can('manage_options')) { wp_safe_redirect(ak_panel_url()); exit; }
 }, 1);
 add_filter('show_admin_bar', function ($tampil) { return ak_adalah_pengelola() ? false : $tampil; });
-add_filter('login_redirect', function ($ke, $minta, $user) { return ($user instanceof WP_User && ak_adalah_pengelola($user)) ? ak_panel_url() : $ke; }, 10, 3);
-add_filter('woocommerce_login_redirect', function ($ke, $user) { return ($user instanceof WP_User && ak_adalah_pengelola($user)) ? ak_panel_url() : $ke; }, 10, 2);
 
 /* ---------- Tautan panel di menu akun (header) bagi yang berhak ---------- */
 add_filter('wp_nav_menu_items', function ($items, $args) {
@@ -280,7 +278,7 @@ add_shortcode('ak_panel_pengelola', function () {
     }
 
     return '<div class="ak-panel"><div class="ak-panel__kepala"><div><h2>Panel Pengelola</h2><p>Halo, <strong>' . esc_html($u->display_name) . '</strong>. Kelola stok dan produk tanpa masuk ke dashboard WordPress.</p></div>'
-        . '<div class="ak-panel__ringkas"><span><b>' . $total . '</b> produk</span><span class="is-tipis"><b>' . $tipis . '</b> menipis</span><span class="is-habis"><b>' . $habis . '</b> habis</span></div></div>' . $notif . $kartu_ubah
+        . '<div class="ak-panel__ringkas"><span><b>' . $total . '</b> produk</span><span class="is-tipis"><b>' . $tipis . '</b> menipis</span><span class="is-habis"><b>' . $habis . '</b> habis</span></div></div>' . $notif . $kartu_ubah . apply_filters('ak_panel_pesanan', '')
         . '<section id="tambah-produk" class="ak-panel__kartu ak-panel__kartu--tambah"><h3>Tambah produk baru</h3>'
         . '<form method="post" action="' . esc_url($kunci) . '" enctype="multipart/form-data" class="ak-panel__form"><input type="hidden" name="action" value="ak_produk_tambah">' . $n2
         . '<p class="lebar"><label for="pr_nama">Nama produk <abbr>*</abbr></label><input id="pr_nama" name="nama" type="text" maxlength="120" required></p>'
