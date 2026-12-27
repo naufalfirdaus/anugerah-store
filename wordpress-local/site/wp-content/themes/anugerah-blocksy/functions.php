@@ -11,3 +11,18 @@ add_action('wp_footer', function () {
     if (!$wa) return;
     echo '<a class="ak-wa" href="https://wa.me/' . esc_attr($wa) . '"><svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3C7 3 3 6.6 3 11c0 2 .8 3.8 2.2 5.2L4 21l4.2-1.5c1.2.4 2.4.5 3.8.5 5 0 9-3.6 9-8s-4-9-9-9z"/></svg><span>Butuh bantuan?</span></a>';
 });
+
+add_action('wp_enqueue_scripts', function () {
+    $f = get_stylesheet_directory() . '/slider.js';
+    wp_enqueue_script('anugerah-slider', get_stylesheet_directory_uri() . '/slider.js', [], file_exists($f) ? filemtime($f) : null, ['in_footer' => true, 'strategy' => 'defer']);
+}, 20);
+
+add_action('wp_enqueue_scripts', function () {
+    $f = get_stylesheet_directory() . '/search.js';
+    wp_enqueue_script('anugerah-search', get_stylesheet_directory_uri() . '/search.js', [], file_exists($f) ? filemtime($f) : null, ['in_footer' => true, 'strategy' => 'defer']);
+}, 20);
+
+add_action('wp_enqueue_scripts', function () {
+    $f = get_stylesheet_directory() . '/cartpanel.js';
+    wp_enqueue_script('anugerah-cartpanel', get_stylesheet_directory_uri() . '/cartpanel.js', [], file_exists($f) ? filemtime($f) : null, ['in_footer' => true, 'strategy' => 'defer']);
+}, 20);

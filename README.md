@@ -24,5 +24,7 @@ bila belum ada.
 - `produk-woocommerce.csv`: daftar produk untuk impor WooCommerce.
 
 ## Catatan
-Teks ayat resmi pada Renungan Harian sengaja kosong (hanya referensi dan intisari).
-Isi hanya dengan terjemahan yang izin pemakaiannya sudah dipastikan.
+Renungan Harian mengambil teks ayat dari AYT (Alkitab Yang Terbuka, Yayasan Lembaga SABDA) lewat https://api.ayt.co.
+Situs hanya menyimpan daftar referensi (`AYAT_HARIAN` di `build.py`); tidak ada teks buatan sendiri.
+Lisensi AYT membebaskan pemakaian non-komersial. Untuk situs yang berjualan, minta izin ke ylsa@sabda.org
+dan cantumkan sumber "AYT (c) YLSA". Matikan pengambilan online dengan opsi `ak_ayt_online = no`.

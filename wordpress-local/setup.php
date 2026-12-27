@@ -60,6 +60,20 @@ foreach ($tile as [$n, $slug, $bg, $path]) {
 // Ilustrasi banner (vektor): matahari terbit, bukit, dan salib. Ganti dengan foto lewat editor kapan saja.
 $scene = '<svg class="ak-scene" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ece6da"/><stop offset=".7" stop-color="#f6e7c4"/><stop offset="1" stop-color="#f3d9a0"/></linearGradient><radialGradient id="sn" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="#fbe9b8" stop-opacity=".85"/><stop offset="1" stop-color="#fbe9b8" stop-opacity="0"/></radialGradient></defs><rect width="600" height="600" fill="url(#sk)"/><circle cx="300" cy="330" r="300" fill="url(#sn)"/><g fill="#fff" opacity=".22"><path d="M300 330L120 0h70z"/><path d="M300 330L250 0h60z"/><path d="M300 330L380 0h60z"/><path d="M300 330L520 0h70z"/><path d="M300 330L0 150v70z"/><path d="M300 330L600 180v70z"/></g><path d="M0 430Q130 380 260 420T600 400V600H0z" fill="#d9c9a2"/><path d="M0 480Q170 430 340 470T600 450V600H0z" fill="#b9a67a"/><path d="M0 540Q200 500 400 530T600 520V600H0z" fill="#8f7d58"/><g fill="#4a402b"><rect x="292" y="262" width="16" height="190" rx="2"/><rect x="256" y="300" width="88" height="15" rx="2"/></g></svg>';
 
+// Adegan ilustrasi untuk banner tambahan: langit gradien, sinar, dan satu simbol besar.
+$adegan = function ($n, $c1, $c2, $glow, $path, $stroke) {
+    return '<svg class="ak-scene" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="s' . $n . '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' . $c1 . '"/><stop offset="1" stop-color="' . $c2 . '"/></linearGradient><radialGradient id="g' . $n . '" cx="50%" cy="48%" r="50%"><stop offset="0" stop-color="' . $glow . '" stop-opacity=".9"/><stop offset="1" stop-color="' . $glow . '" stop-opacity="0"/></radialGradient></defs><rect width="600" height="600" fill="url(#s' . $n . ')"/><circle cx="300" cy="290" r="300" fill="url(#g' . $n . ')"/><g fill="#fff" opacity=".16"><path d="M300 290L110 0h70z"/><path d="M300 290L400 0h70z"/><path d="M300 290L600 120v80z"/><path d="M300 290L0 210v80z"/></g><circle cx="300" cy="290" r="170" fill="#fff" opacity=".35"/><g transform="translate(138 128) scale(6.75)" fill="none" stroke="' . $stroke . '" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"><path d="' . $path . '"/></g></svg>';
+};
+$scene2 = $adegan(2, '#f3e2d6', '#e6bfa6', '#fff3e6', $ikon['Paket Hadiah'] ?? '', '#8a4b2a');
+$scene3 = $adegan(3, '#e1ebe6', '#b9d0c6', '#f2fbf6', 'M7 8h15l19 19-14 14L8 22z M15 15h.01', '#2f6b57');
+$banner = function ($judul, $lead, $tombol, $url, $scene) {
+    return '<!-- wp:columns {"isStackedOnMobile":true,"className":"ak-banner","style":{"spacing":{"blockGap":{"top":"0","left":"0"}}},"align":"full"} --><div class="wp-block-columns alignfull is-layout-flex ak-banner">'
+    . '<!-- wp:column {"className":"ak-banner__text"} --><div class="wp-block-column ak-banner__text"><!-- wp:heading --><h2 class="wp-block-heading">' . $judul . '</h2><!-- /wp:heading --><!-- wp:paragraph {"className":"ak-lead"} --><p class="ak-lead">' . $lead . '</p><!-- /wp:paragraph --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"backgroundColor":"gold","textColor":"white"} --><div class="wp-block-button"><a class="wp-block-button__link has-white-color has-gold-background-color has-text-color has-background wp-element-button" href="' . $url . '">' . $tombol . '</a></div><!-- /wp:button --></div><!-- /wp:buttons --></div><!-- /wp:column -->'
+    . '<!-- wp:column {"className":"ak-banner__art"} --><div class="wp-block-column ak-banner__art"><!-- wp:html -->' . $scene . '<!-- /wp:html --></div><!-- /wp:column --></div><!-- /wp:columns -->';
+};
+$slide2 = $banner('Paket hadiah', 'Untuk baptis, ulang tahun, dan pernikahan. Isi paket sudah dipilihkan dan dikemas dalam satu kotak.', 'Lihat paket hadiah', '/product-category/paket-hadiah/', $scene2);
+$slide3 = $banner('Sedang diskon', 'Pilihan Alkitab, perhiasan, dan merchandise dengan potongan harga hingga 18%.', 'Lihat diskon', '#sedang-diskon', $scene3);
+
 $beranda = <<<HTML
 <!-- wp:columns {"isStackedOnMobile":true,"className":"ak-banner","style":{"spacing":{"blockGap":{"top":"0","left":"0"}}},"align":"full"} -->
 <div class="wp-block-columns alignfull is-layout-flex ak-banner">
@@ -67,6 +81,8 @@ $beranda = <<<HTML
 <!-- wp:column {"className":"ak-banner__art"} --><div class="wp-block-column ak-banner__art"><!-- wp:html -->{$scene}<!-- /wp:html --></div><!-- /wp:column -->
 </div>
 <!-- /wp:columns -->
+{$slide2}
+{$slide3}
 
 <!-- wp:group {"style":{"spacing":{"padding":{"left":"1.25rem","right":"1.25rem"}}},"layout":{"type":"constrained","contentSize":"1080px"}} -->
 <div class="wp-block-group" style="padding-left:1.25rem;padding-right:1.25rem">
@@ -77,13 +93,13 @@ $beranda = <<<HTML
 
 
 <!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title">Produk Pilihan</h3><!-- /wp:heading -->
-<!-- wp:shortcode -->[products limit="8" columns="4" visibility="featured"]<!-- /wp:shortcode -->
+<!-- wp:group {"className":"ak-slide-me"} --><div class="wp-block-group ak-slide-me"><!-- wp:shortcode -->[products limit="12" columns="4" visibility="featured"]<!-- /wp:shortcode --></div><!-- /wp:group -->
 
-<!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title">Sedang Diskon</h3><!-- /wp:heading -->
-<!-- wp:shortcode -->[products limit="4" columns="4" on_sale="true"]<!-- /wp:shortcode -->
+<!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title" id="sedang-diskon">Sedang Diskon</h3><!-- /wp:heading -->
+<!-- wp:group {"className":"ak-slide-me"} --><div class="wp-block-group ak-slide-me"><!-- wp:shortcode -->[products limit="12" columns="4" on_sale="true"]<!-- /wp:shortcode --></div><!-- /wp:group -->
 
 <!-- wp:heading {"textAlign":"center","level":3,"className":"ak-title"} --><h3 class="wp-block-heading has-text-align-center ak-title">Telusuri Kategori</h3><!-- /wp:heading -->
-<!-- wp:html --><div class="ak-cats">{$tiles}</div><!-- /wp:html -->
+<!-- wp:html --><div class="ak-cats ak-slide-me">{$tiles}</div><!-- /wp:html -->
 </div>
 <!-- /wp:group -->
 HTML;
@@ -140,38 +156,40 @@ $promo = '<p>Gratis ongkir untuk pembelian di atas Rp300.000</p>';
 $device = function () use ($row) {
     return [
         $row('top-row', [], ['text']),
-        $row('middle-row', ['trigger'], ['logo'], ['search', 'account', 'cart']),
+        $row('middle-row', ['trigger'], ['logo'], ['text~4', 'account', 'cart']),
         $row('bottom-row'),
-        ['id' => 'offcanvas', 'placements' => [['id' => 'start', 'items' => ['mobile-menu']]]],
+        ['id' => 'offcanvas', 'placements' => [['id' => 'start', 'items' => ['text~3', 'mobile-menu', 'text~2']]]],
     ];
 };
 set_theme_mod('header_placements', [
     'current_section' => 'type-1',
     'sections' => [[
         'id' => 'type-1', 'mode' => 'placements', 'settings' => [],
-        'items' => [['id' => 'text', 'values' => ['header_text' => $promo]]],
+        'items' => [
+            ['id' => 'text', 'values' => ['header_text' => $promo]],
+            ['id' => 'text~4', 'values' => ['header_text' => '[ak_searchdrop]', 'visibility' => ['desktop' => true, 'tablet' => true, 'mobile' => true]]],
+            ['id' => 'text~3', 'values' => ['header_text' => '[ak_sidesearch]', 'visibility' => ['desktop' => true, 'tablet' => true, 'mobile' => true]]],
+            ['id' => 'text~2', 'values' => ['header_text' => '[ak_sidecontact]', 'visibility' => ['desktop' => true, 'tablet' => true, 'mobile' => true]]],
+            ['id' => 'offcanvas', 'values' => ['offcanvas_behavior' => 'panel', 'side_panel_position' => 'left', 'side_panel_width' => ['desktop' => '300px', 'tablet' => '300px', 'mobile' => '85vw']]],
+        ],
         'desktop' => $device(), 'mobile' => $device(),
     ]],
 ]);
 set_theme_mod('maxSiteWidth', 1080);
 
-// Menu utama (dipakai menu offcanvas hamburger)
+// Menu samping (hamburger): judul "Kategori Belanja", kategori, lalu halaman. Dibangun ulang tiap setup.
 $menu = wp_get_nav_menu_object('Menu Utama');
 $menu_id = $menu ? $menu->term_id : wp_create_nav_menu('Menu Utama');
-if ($menu_id && !is_wp_error($menu_id) && !wp_get_nav_menu_items($menu_id)) {
-    $add = function ($title, $url, $parent = 0) use ($menu_id) {
-        return wp_update_nav_menu_item($menu_id, 0, ['menu-item-title' => $title, 'menu-item-url' => home_url($url), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom', 'menu-item-parent-id' => $parent]);
-    };
-    $add('Beranda', '/'); $add('Semua Produk', '/shop/');
-    $kat_id = $add('Kategori', '/shop/');
-    foreach ([['Alkitab','alkitab'],['Buku Rohani','buku-rohani'],['Perhiasan Rohani','perhiasan-rohani'],['Merchandise','merchandise'],['Dekorasi Rumah','dekorasi-rumah'],['Paket Hadiah','paket-hadiah']] as [$n, $sl]) { $add($n, '/product-category/' . $sl . '/', $kat_id); }
-    $add('Tentang Kami', '/tentang-kami/'); $add('FAQ', '/faq/'); $add('Kontak', '/kontak/');
-}
 if ($menu_id && !is_wp_error($menu_id)) {
-    $ada = false; foreach ((array) wp_get_nav_menu_items($menu_id) as $mi) { if ($mi->title === 'Renungan Harian') $ada = true; }
-    if (!$ada) wp_update_nav_menu_item($menu_id, 0, ['menu-item-title' => 'Renungan Harian', 'menu-item-url' => home_url('/renungan-harian/'), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom']);
+    foreach ((array) wp_get_nav_menu_items($menu_id) as $mi) { wp_delete_post($mi->ID, true); }
+    $add = function ($title, $url, $kelas = '') use ($menu_id) {
+        return wp_update_nav_menu_item($menu_id, 0, ['menu-item-title' => $title, 'menu-item-url' => $url[0] === '#' ? $url : home_url($url), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom', 'menu-item-classes' => $kelas]);
+    };
+    $add('Kategori Belanja', '#', 'ak-menu-heading');
+    foreach ([['Alkitab','alkitab'],['Buku Rohani','buku-rohani'],['Perhiasan Rohani','perhiasan-rohani'],['Merchandise','merchandise'],['Dekorasi Rumah','dekorasi-rumah'],['Paket Hadiah','paket-hadiah']] as [$n, $sl]) { $add($n, '/product-category/' . $sl . '/'); }
+    $add('Renungan Harian', '/renungan-harian/'); $add('Tentang Kami', '/tentang-kami/'); $add('FAQ', '/faq/');
 }
-$locs = get_nav_menu_locations(); $locs['menu_1'] = $menu_id; set_theme_mod('nav_menu_locations', $locs);
+$locs = get_nav_menu_locations(); $locs['menu_1'] = $menu_id; $locs['menu_mobile'] = $menu_id; set_theme_mod('nav_menu_locations', $locs);
 
 
 // Footer: tautan kecil + hak cipta (tanpa kredit tema)

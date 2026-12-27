@@ -77,6 +77,8 @@ body { color: #333; }
 .ak-ren__ref { margin: .7rem 0 .1rem; font-size: 2rem; font-weight: 700; color: #333; }
 .ak-ren__judul { color: #C9962C; font-weight: 500; margin-bottom: 1rem; }
 .ak-ren__teks { margin: 0 0 1rem; padding: 0; border: 0; font-size: 1.15rem; font-style: italic; color: #333; }
+.ak-ren__sumber { margin: -.4rem 0 1.1rem; font-size: .8rem; color: #8E6B17; }
+.ak-ren__sumber a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .ak-ren__inti { margin: 0 auto; max-width: 34rem; font-size: 1.05rem; line-height: 1.7; color: #444; }
 .ak-ren__foot { margin-top: 1.2rem; font-size: .8rem; color: #888; }
 .ak-ren__foot a { color: #8E6B17; text-decoration: underline; text-underline-offset: 3px; }
@@ -121,3 +123,155 @@ body.home [data-vertical-spacing*="bottom"] { padding-bottom: 0 !important; }
 
 /* Jarak judul pertama di bawah banner */
 .ak-banner + .wp-block-group > .ak-title:first-child { margin-top: 3.4rem; }
+
+/* ---------- Slider ---------- */
+:not(.ak-sl__track) > .ak-banner ~ .ak-banner { display: none; }          /* sebelum JS aktif, hanya slide pertama */
+.ak-sl { position: relative; }
+.ak-sl__track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: auto; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.ak-sl__track::-webkit-scrollbar { display: none; }
+.ak-sl__track > * { scroll-snap-align: start; }
+.ak-sl__nav { position: absolute; top: 50%; z-index: 5; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%; background: #fff; color: #333; box-shadow: 0 2px 10px rgba(0,0,0,.22); cursor: pointer; opacity: 0; transition: opacity .25s, transform .2s, background .2s; }
+.ak-sl__nav:hover { background: #C9962C; color: #fff; }
+.ak-sl__nav:disabled { opacity: 0 !important; pointer-events: none; }
+.ak-sl__prev { left: 12px; } .ak-sl__next { right: 12px; }
+.ak-sl:hover .ak-sl__nav, .ak-sl__nav:focus-visible { opacity: 1; }
+@media (hover: none) { .ak-sl__nav { opacity: 1; } }
+
+/* banner utama */
+.ak-sl--hero { width: 100vw; margin-left: calc(50% - 50vw); max-width: 100vw; }
+.ak-sl--hero .ak-sl__track > .ak-banner { flex: 0 0 100%; width: 100% !important; max-width: 100% !important; margin: 0 !important; scroll-snap-stop: always; }
+.ak-sl__dots { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 5; display: flex; justify-content: center; gap: 10px; pointer-events: none; }
+.ak-sl__dot { pointer-events: auto; width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgba(0,0,0,.25); cursor: pointer; transition: background .25s, transform .25s; }
+.ak-sl__dot.is-active { background: #C9962C; transform: scale(1.3); }
+.ak-sl__dot:hover { background: rgba(0,0,0,.5); }
+
+/* baris produk dan kategori: 4 / 3 / 2 per layar */
+.ak-sl--row { --per: 4; --gap: 1.6rem; }
+@media (max-width: 999px) { .ak-sl--row { --per: 3; } }
+@media (max-width: 689px) { .ak-sl--row { --per: 2; --gap: 1rem; } }
+.ak-sl--row .ak-sl__track { display: flex !important; gap: var(--gap) !important; grid-template-columns: none !important; padding: 0 !important; margin: 0 !important; }
+.ak-sl--row .ak-sl__track > * { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)) !important; width: auto !important; max-width: none !important; margin: 0 !important; }
+.ak-sl--row .ak-sl__prev { left: -14px; } .ak-sl--row .ak-sl__next { right: -14px; }
+.ak-sl--row.ak-sl--static .ak-sl__nav { display: none; }
+@media (max-width: 1160px) { .ak-sl--row .ak-sl__prev { left: 6px; } .ak-sl--row .ak-sl__next { right: 6px; } }
+
+/* ---------- Menu samping (hamburger) ala toko acuan ---------- */
+#offcanvas .ct-panel-inner { background: #fff; color: #444; box-shadow: 4px 0 24px rgba(0,0,0,.18); }
+#offcanvas .ct-panel-content-inner, #offcanvas .ct-panel-content { padding: 0 !important; }
+#offcanvas .ct-panel-content > div, #offcanvas [data-id] { margin: 0 !important; }
+.ak-sidesearch { display: flex; margin: 0; padding: 22px 28px 20px; }
+.ak-sidesearch input[type="search"] { flex: 1; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid #ddd; border-right: 0; border-radius: 0; background: #fff; font-size: 15px; color: #333; }
+.ak-sidesearch input[type="search"]:focus { outline: 0; border-color: #C9962C; }
+.ak-sidesearch button { width: 50px; height: 48px; border: 0; border-radius: 0; background: #C9962C; color: #fff; cursor: pointer; display: grid; place-items: center; transition: background .2s; }
+.ak-sidesearch button:hover { background: #8E6B17; }
+#offcanvas nav.mobile-menu, #offcanvas .mobile-menu { margin: 0; }
+#offcanvas .mobile-menu ul { margin: 0; padding: 0; list-style: none; }
+#offcanvas .mobile-menu li { border-top: 1px solid #eee; }
+#offcanvas .mobile-menu li:last-child { border-bottom: 1px solid #eee; }
+#offcanvas .mobile-menu a { display: block; padding: 24px 28px; font-size: 15px; font-weight: 700; letter-spacing: .01em; color: #555; transition: background .2s, color .2s; }
+#offcanvas .mobile-menu a:hover { background: #faf7ef; color: #C9962C; }
+#offcanvas .mobile-menu .ak-menu-heading { border-top-color: transparent; }
+#offcanvas .mobile-menu .ak-menu-heading > a { padding-top: 14px; padding-bottom: 14px; color: #222; pointer-events: none; }
+.ak-acc { margin: 0; background: #f4f4f4; border-top: 1px solid #eee; }
+.ak-acc summary { position: relative; display: block; padding: 24px 28px; font-weight: 700; font-size: 15px; color: #222; cursor: pointer; list-style: none; }
+.ak-acc summary::-webkit-details-marker { display: none; }
+.ak-acc summary::after { content: ''; position: absolute; right: 0; top: 50%; width: 76px; height: 66px; transform: translateY(-50%); border: 2px solid #333; background: #fff no-repeat center / 22px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 15l7-7 7 7'/%3E%3C/svg%3E"); transition: transform .25s; }
+.ak-acc:not([open]) summary::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E"); }
+.ak-acc summary { padding-right: 90px; }
+.ak-acc__list { list-style: none; margin: 0; padding: 4px 28px 26px; }
+.ak-acc__list li { margin: 0; }
+.ak-acc__list a, .ak-acc__row { display: flex; align-items: center; gap: 14px; padding: 12px 0; font-size: 17px; color: #333; text-decoration: none; }
+.ak-acc__list a:hover { color: #C9962C; }
+.ak-acc__list svg { flex: 0 0 22px; }
+
+/* Panel samping: latar putih, teks gelap, layar di belakang meredup (mengalahkan gaya gelap bawaan Blocksy) */
+#offcanvas .ct-panel-inner { background-color: #fff !important; color: #444 !important; }
+#offcanvas[data-behaviour*="side"], #offcanvas[data-behaviour*="side"].active { background: rgba(0,0,0,.5) !important; }
+#offcanvas .mobile-menu a, #offcanvas .mobile-menu a:visited { color: #555 !important; }
+#offcanvas .mobile-menu a:hover { color: #C9962C !important; }
+#offcanvas .mobile-menu .ak-menu-heading > a { color: #222 !important; }
+#offcanvas .ct-toggle-close { color: #333 !important; }
+#offcanvas .ct-toggle-close svg { fill: #333 !important; }
+#offcanvas .ct-panel-actions { padding: 14px 18px 0; justify-content: flex-end; }
+#offcanvas .ak-acc__list a, #offcanvas .ak-acc__row { color: #333 !important; }
+#offcanvas .ak-acc__list a:hover { color: #C9962C !important; }
+
+/* ---------- Pencarian melayang di header ---------- */
+#header .ak-sd { position: relative; }
+#header .ak-sd__btn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; transition: opacity .2s; }
+#header .ak-sd__btn:hover { opacity: .7; }
+#header .ak-sd__btn svg { stroke: currentColor; fill: none; }
+.ak-sd__pop { position: absolute; top: calc(100% + 14px); left: calc(50% - 105px); width: 300px; padding: 20px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.28); z-index: 90; transform: translateX(var(--ak-shift, 0px)); animation: ak-pop .18s ease-out; }
+.ak-sd__pop[hidden] { display: none; }
+.ak-sd__pop::before { content: ''; position: absolute; top: -8px; left: calc(105px - var(--ak-shift, 0px) - 8px); width: 16px; height: 16px; background: #fff; transform: rotate(45deg); box-shadow: -2px -2px 3px rgba(0,0,0,.08); }
+.ak-sd__pop form { position: relative; display: flex; margin: 0; }
+.ak-sd__pop input[type="search"] { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid #ddd; border-right: 0; border-radius: 0; background: #fff; box-shadow: inset 0 1px 2px rgba(0,0,0,.08); font-size: 15px; color: #333; }
+.ak-sd__pop input[type="search"]:focus { outline: 0; border-color: #C9962C; }
+.ak-sd__pop button { display: grid; place-items: center; width: 42px; height: 40px; padding: 0; border: 0; border-radius: 0; background: #C9962C; color: #fff; cursor: pointer; transition: background .2s; }
+.ak-sd__pop button:hover { background: #8E6B17; }
+.ak-sd__pop button svg { stroke: currentColor; fill: none; }
+@keyframes ak-pop { from { opacity: 0; transform: translate(var(--ak-shift, 0px), -6px); } to { opacity: 1; transform: translate(var(--ak-shift, 0px), 0); } }
+#header [data-id="account"], #header [data-id="cart"] { position: relative; padding-left: 16px; }
+#header [data-id="account"]::before, #header [data-id="cart"]::before { content: ''; position: absolute; left: 0; top: 50%; height: 32px; margin-top: -16px; border-left: 1px solid #333; }
+
+/* ---------- Menu samping dipadatkan agar muat tanpa scroll ---------- */
+.ak-sidesearch { padding: 6px 24px 14px; }
+.ak-sidesearch input[type="search"], .ak-sidesearch button { height: 42px; }
+#offcanvas .ct-panel-actions { padding: 8px 14px 0; min-height: 0; }
+#offcanvas .mobile-menu a { padding: clamp(8px, 1.7vh, 16px) 24px; font-size: 14px; line-height: 1.35; }
+#offcanvas .mobile-menu .ak-menu-heading > a { padding-top: 6px; padding-bottom: 8px; }
+.ak-acc summary { padding: clamp(10px, 1.9vh, 18px) 24px; padding-right: 80px; font-size: 14px; }
+.ak-acc summary::after { width: 60px; height: 100%; min-height: 44px; }
+.ak-acc__list { padding: 0 24px 14px; }
+.ak-acc__list a, .ak-acc__row { gap: 12px; padding: 6px 0; font-size: 14px; }
+.ak-acc__list svg { flex-basis: 20px; width: 20px; height: 20px; }
+
+/* ---------- Keranjang header: "Rp 0" + kotak tas berisi angka ---------- */
+#header .ct-header-cart .ct-cart-item { display: flex; align-items: center; gap: 12px; text-transform: none; }
+#header .ct-header-cart .ct-label { order: 0; font-size: 15px; font-weight: 700; color: #fff; text-transform: none; letter-spacing: 0; }
+#header .ct-header-cart .woocommerce-Price-currencySymbol { margin-right: .3em; }
+#header .ct-header-cart .ct-icon-container { order: 1; position: relative; display: grid; place-items: center; width: 34px; height: 32px; margin-top: 8px; border: 2px solid #fff; border-radius: 2px; background: transparent; }
+#header .ct-header-cart .ct-icon-container::before { content: ''; position: absolute; top: -11px; left: 50%; width: 14px; height: 9px; margin-left: -7px; border: 2px solid #fff; border-bottom: 0; border-radius: 9px 9px 0 0; }
+#header .ct-header-cart .ct-icon-container svg { display: none; }
+#header .ct-header-cart .ct-dynamic-count-cart { position: static; display: block; min-width: 0; width: auto; height: auto; padding: 0; background: transparent !important; color: #fff; font-size: 16px; font-weight: 700; line-height: 1; transform: none; box-shadow: none; }
+
+/* ---------- Panel keranjang dari kanan ---------- */
+.ct-header-cart .ct-cart-content { display: none !important; }              /* dropdown bawaan Blocksy diganti panel */
+.ak-cartpanel { position: fixed; inset: 0; z-index: 200; }
+.ak-cartpanel[hidden] { display: none; }
+.ak-cartpanel__backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity .3s; }
+.ak-cartpanel__box { position: absolute; top: 0; right: 0; bottom: 0; width: min(360px, 90vw); display: flex; flex-direction: column; background: #fff; color: #444; box-shadow: -6px 0 28px rgba(0,0,0,.25); transform: translateX(100%); transition: transform .32s cubic-bezier(.2,.8,.2,1); outline: 0; overflow-y: auto; }
+.ak-cartpanel.is-open .ak-cartpanel__backdrop { opacity: 1; }
+.ak-cartpanel.is-open .ak-cartpanel__box { transform: none; }
+.admin-bar .ak-cartpanel { top: 32px; }
+.ak-cartpanel__close { position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: #444; cursor: pointer; }
+.ak-cartpanel__close:hover { color: #C9962C; }
+.ak-cartpanel__title { margin: 0; padding: 62px 24px 0; text-align: center; font-size: 17px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #555; }
+.ak-cartpanel__title::after { content: ''; display: block; width: 44px; height: 3px; margin: 16px auto 0; background: #ddd; }
+.ak-cartpanel .widget_shopping_cart_content { padding: 8px 24px 0; }
+html.ak-cart-open { overflow: hidden; }
+
+/* keadaan kosong: ikon tas besar pudar, teks, tombol emas */
+.ak-cartpanel .woocommerce-mini-cart__empty-message { margin: 0; padding: 150px 0 0; text-align: center; font-size: 17px; color: #777; background: no-repeat top 24px center / 112px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 56' fill='none' stroke='%23e9e9e9' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h30l3 34H6z'/%3E%3Cpath d='M17 18v-5a7 7 0 0114 0v5'/%3E%3C/svg%3E"); }
+.ak-cartpanel__cta { display: none; padding: 26px 24px 40px; text-align: center; }
+.ak-cartpanel .widget_shopping_cart_content:has(.woocommerce-mini-cart__empty-message) ~ .ak-cartpanel__cta { display: block; }
+.ak-cartpanel__btn { display: inline-block; padding: 13px 28px; background: #C9962C; color: #fff !important; font-size: 16px; font-weight: 700; letter-spacing: .02em; text-decoration: none; border: 1px solid #b4841f; transition: background .2s; }
+.ak-cartpanel__btn:hover { background: #8E6B17; }
+
+/* keadaan berisi: daftar item, subtotal, dua tombol */
+.ak-cartpanel .woocommerce-mini-cart { margin: 0; padding: 0; list-style: none; }
+.ak-cartpanel .woocommerce-mini-cart-item { position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 6px 14px; padding: 16px 28px 16px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+.ak-cartpanel .woocommerce-mini-cart-item img, .ak-cartpanel .woocommerce-mini-cart-item .ak-art { grid-row: span 2; width: 64px; height: 64px; object-fit: cover; margin: 0; }
+.ak-cartpanel .woocommerce-mini-cart-item .ak-art svg { width: 44%; }
+.ak-cartpanel .woocommerce-mini-cart-item a:not(.remove) { font-weight: 500; color: #333; text-decoration: none; line-height: 1.35; }
+.ak-cartpanel .woocommerce-mini-cart-item .quantity { color: #777; font-size: 13px; }
+.ak-cartpanel .woocommerce-mini-cart-item a.remove { position: absolute; top: 14px; right: 0; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #f1f1f1; color: #666 !important; font-size: 16px; line-height: 1; text-decoration: none; }
+.ak-cartpanel .woocommerce-mini-cart-item a.remove:hover { background: #C9962C; color: #fff !important; }
+.ak-cartpanel .woocommerce-mini-cart__total { display: flex; justify-content: space-between; margin: 0; padding: 16px 0; font-size: 15px; }
+.ak-cartpanel .woocommerce-mini-cart__total strong { font-weight: 700; }
+.ak-cartpanel .woocommerce-mini-cart__buttons { display: grid; gap: 10px; margin: 0 0 28px; }
+.ak-cartpanel .woocommerce-mini-cart__buttons .button { display: block; margin: 0; padding: 13px 10px; text-align: center; font-weight: 700; border-radius: 0; background: #C9962C; color: #fff; border: 1px solid #b4841f; }
+.ak-cartpanel .woocommerce-mini-cart__buttons .button:not(.checkout) { background: #fff; color: #333; border-color: #ccc; }
+.ak-cartpanel .woocommerce-mini-cart__buttons .button:hover { filter: brightness(.94); }
+.ak-cartpanel, .ak-cartpanel * { text-transform: none; }
+.ak-cartpanel .ak-cartpanel__title { text-transform: uppercase; }

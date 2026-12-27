@@ -76,6 +76,13 @@ add_filter('woocommerce_product_get_image', function ($image, $product) {
     return $image;
 }, 10, 2);
 
+// Gambar item di panel keranjang: pakai ilustrasi produk bila belum ada foto
+add_filter('woocommerce_cart_item_thumbnail', function ($img, $item) {
+    $p = $item['data'] ?? null;
+    if ($p && !$p->get_image_id()) { $h = ak_art_html($p); if ($h) return $h; }
+    return $img;
+}, 99, 2);
+
 add_filter('woocommerce_sale_flash', function ($html, $post, $product) {
     $reg = (float) $product->get_regular_price(); $sale = (float) $product->get_sale_price();
     if ($reg > 0 && $sale > 0 && $sale < $reg) return '<span class="onsale">-' . round((1 - $sale / $reg) * 100) . '%</span>';

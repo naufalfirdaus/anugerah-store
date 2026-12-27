@@ -8,48 +8,84 @@ if (!defined('ABSPATH')) exit;
 
 function ak_renungan_data() {
     return [
-        ['Mazmur 23:1-3', 'Tuhan Gembalaku', 'Tuhan menggembalakan kita seperti gembala yang baik: Ia mencukupi kebutuhan, memberi tempat beristirahat, dan menuntun ke jalan yang benar.', ''],
-        ['Yohanes 3:16', 'Kasih Allah', 'Allah begitu mengasihi dunia sehingga Ia memberikan Anak-Nya, supaya setiap orang yang percaya beroleh hidup yang kekal.', ''],
-        ['Filipi 4:6-7', 'Damai Sejahtera', 'Jangan khawatir. Sampaikan segala hal kepada Allah dengan doa dan ucapan syukur, dan damai-Nya akan menjaga hati dan pikiran kita.', ''],
-        ['Amsal 3:5-6', 'Percaya Penuh', 'Percayalah kepada Tuhan dengan segenap hati dan jangan bersandar pada pengertian sendiri. Akuilah Dia, dan Ia akan meluruskan jalanmu.', ''],
-        ['Yosua 1:9', 'Kuat dan Berani', 'Tuhan menyuruh kita kuat dan berani, tidak takut dan tidak gentar, karena Ia menyertai ke mana pun kita pergi.', ''],
-        ['Yesaya 41:10', 'Jangan Takut', 'Allah menyertai, meneguhkan, menolong, dan memegang umat-Nya dengan tangan-Nya yang kuat.', ''],
-        ['Matius 11:28', 'Datanglah kepada-Ku', 'Yesus mengundang mereka yang letih dan berbeban berat untuk datang kepada-Nya dan mendapat kelegaan.', ''],
-        ['Roma 8:28', 'Kebaikan dalam Segala Hal', 'Bagi orang yang mengasihi Allah, Ia turut bekerja dalam segala sesuatu untuk mendatangkan kebaikan.', ''],
-        ['Mazmur 46:2', 'Tempat Berlindung', 'Allah adalah tempat perlindungan dan kekuatan kita, penolong yang selalu hadir pada waktu kesesakan.', ''],
-        ['Yeremia 29:11', 'Rancangan Damai', 'Allah memiliki rancangan damai sejahtera, bukan kecelakaan, untuk memberikan masa depan yang penuh harapan.', ''],
-        ['Matius 6:33', 'Utamakan Kerajaan Allah', 'Carilah dahulu Kerajaan Allah dan kebenaran-Nya, maka semua yang lain akan ditambahkan kepada kita.', ''],
-        ['1 Korintus 13:4-7', 'Kasih Itu', 'Kasih itu sabar dan murah hati, tidak iri, tidak sombong, tidak mencari keuntungan sendiri, dan menanggung segala sesuatu.', ''],
-        ['Galatia 5:22-23', 'Buah Roh', 'Buah Roh adalah kasih, sukacita, damai sejahtera, kesabaran, kemurahan, kebaikan, kesetiaan, kelemahlembutan, dan penguasaan diri.', ''],
-        ['Mazmur 121:1-2', 'Pertolongan dari Tuhan', 'Pertolongan kita datang dari Tuhan, yang menjadikan langit dan bumi.', ''],
-        ['Efesus 2:8-9', 'Anugerah', 'Kita diselamatkan oleh anugerah melalui iman. Itu bukan hasil usaha kita, sehingga tak seorang pun dapat memegahkan diri.', ''],
-        ['2 Timotius 1:7', 'Roh Keberanian', 'Allah tidak memberi kita roh ketakutan, melainkan roh yang membuat kita berani, penuh kasih, dan mampu menguasai diri.', ''],
-        ['Mazmur 119:105', 'Firman yang Menerangi', 'Firman Tuhan adalah pelita bagi kaki dan terang bagi jalan kita.', ''],
-        ['Matius 5:14-16', 'Terang Dunia', 'Kita adalah terang dunia. Biarlah terang itu bercahaya supaya orang melihat perbuatan baik kita dan memuliakan Bapa di surga.', ''],
-        ['Yakobus 1:5', 'Meminta Hikmat', 'Jika kita kekurangan hikmat, mintalah kepada Allah yang memberi dengan murah hati dan tidak mencela.', ''],
-        ['Ibrani 11:1', 'Arti Iman', 'Iman adalah keyakinan akan hal-hal yang kita harapkan, dan bukti dari hal-hal yang belum kita lihat.', ''],
-        ['Mazmur 37:4-5', 'Bergembira dalam Tuhan', 'Bergembiralah karena Tuhan, serahkan jalanmu kepada-Nya dan percayalah, maka Ia akan bertindak.', ''],
-        ['Roma 12:2', 'Budi yang Diperbarui', 'Jangan mengikuti pola dunia ini. Berubahlah oleh pembaruan budi supaya kita dapat mengenali kehendak Allah.', ''],
-        ['1 Petrus 5:7', 'Serahkan Kekhawatiran', 'Serahkan segala kekhawatiran kita kepada Allah, sebab Ia peduli dan memelihara kita.', ''],
-        ['Ratapan 3:22-23', 'Setia Setiap Pagi', 'Kasih setia Tuhan tidak pernah habis dan rahmat-Nya baru setiap pagi. Besar kesetiaan-Nya.', ''],
-        ['Mazmur 27:1', 'Terang dan Keselamatan', 'Tuhan adalah terang dan keselamatanku. Kepada siapa aku harus takut?', ''],
-        ['Yohanes 14:27', 'Damai dari Yesus', 'Yesus meninggalkan damai sejahtera-Nya bagi kita, bukan damai seperti yang diberikan dunia, sehingga hati kita tidak gelisah dan takut.', ''],
-        ['Matius 28:20', 'Aku Menyertai Kamu', 'Yesus berjanji menyertai murid-murid-Nya senantiasa sampai akhir zaman.', ''],
-        ['Kolose 3:23', 'Bekerja untuk Tuhan', 'Apa pun yang kita kerjakan, lakukanlah dengan segenap hati seperti untuk Tuhan dan bukan untuk manusia.', ''],
-        ['Amsal 16:3', 'Serahkan Pekerjaanmu', 'Serahkan perbuatan kita kepada Tuhan, maka rencana kita akan terlaksana.', ''],
-        ['Mazmur 91:1-2', 'Dalam Naungan-Nya', 'Orang yang berlindung pada Allah Yang Mahatinggi akan tinggal dalam naungan-Nya, dan berkata: Tuhan tempat perlindunganku.', ''],
-        ['Yohanes 15:5', 'Tinggal dalam Kristus', 'Yesus adalah pokok anggur dan kita rantingnya. Jika kita tinggal di dalam Dia, kita berbuah banyak. Tanpa Dia kita tidak dapat berbuat apa-apa.', ''],
-        ['Roma 5:8', 'Kasih yang Nyata', 'Allah membuktikan kasih-Nya kepada kita: Kristus mati bagi kita ketika kita masih berdosa.', ''],
-        ['Mikha 6:8', 'Yang Dituntut Tuhan', 'Tuhan meminta kita berlaku adil, mencintai kesetiaan, dan hidup dengan rendah hati di hadapan Allah.', ''],
-        ['1 Tesalonika 5:16-18', 'Sukacita dan Syukur', 'Bersukacitalah selalu, berdoalah tanpa henti, dan bersyukurlah dalam segala keadaan.', ''],
-        ['Mazmur 34:9', 'Kecaplah Kebaikan-Nya', 'Rasakan dan lihatlah betapa baiknya Tuhan. Berbahagialah orang yang berlindung pada-Nya.', ''],
-        ['Lukas 1:37', 'Tidak Ada yang Mustahil', 'Bagi Allah tidak ada yang mustahil.', ''],
-        ['Matius 7:7-8', 'Mintalah, Carilah, Ketoklah', 'Mintalah maka akan diberikan, carilah maka akan kita temukan, ketoklah maka pintu akan dibukakan.', ''],
-        ['Efesus 4:32', 'Saling Mengampuni', 'Hendaklah kita ramah dan penuh kasih seorang terhadap yang lain, dan saling mengampuni seperti Allah mengampuni kita di dalam Kristus.', ''],
-        ['Pengkhotbah 3:1', 'Ada Waktunya', 'Untuk segala sesuatu ada masanya, dan untuk setiap kegiatan di bawah langit ada waktunya.', ''],
-        ['Mazmur 90:12', 'Menghitung Hari', 'Ajarlah kami menghitung hari-hari kami sedemikian rupa, sehingga kami beroleh hati yang bijaksana.', '']
+        'Mazmur 23:1-3',
+        'Yohanes 3:16',
+        'Filipi 4:6-7',
+        'Amsal 3:5-6',
+        'Yosua 1:9',
+        'Yesaya 41:10',
+        'Matius 11:28',
+        'Roma 8:28',
+        'Mazmur 46:2',
+        'Yeremia 29:11',
+        'Matius 6:33',
+        '1 Korintus 13:4-7',
+        'Galatia 5:22-23',
+        'Mazmur 121:1-2',
+        'Efesus 2:8-9',
+        '2 Timotius 1:7',
+        'Mazmur 119:105',
+        'Matius 5:14-16',
+        'Yakobus 1:5',
+        'Ibrani 11:1',
+        'Mazmur 37:4-5',
+        'Roma 12:2',
+        '1 Petrus 5:7',
+        'Ratapan 3:22-23',
+        'Mazmur 27:1',
+        'Yohanes 14:27',
+        'Matius 28:20',
+        'Kolose 3:23',
+        'Amsal 16:3',
+        'Mazmur 91:1-2',
+        'Yohanes 15:5',
+        'Roma 5:8',
+        'Mikha 6:8',
+        '1 Tesalonika 5:16-18',
+        'Mazmur 34:9',
+        'Lukas 1:37',
+        'Matius 7:7-8',
+        'Efesus 4:32',
+        'Pengkhotbah 3:1',
+        'Mazmur 90:12'
     ];
 }
+/* ---- Teks ayat dari AYT (Alkitab Yang Terbuka, Yayasan Lembaga SABDA) lewat https://api.ayt.co ----
+ * Lisensi AYT: pemakaian NON-KOMERSIAL bebas; turunan CC BY-NC-SA. Situs toko bersifat komersial,
+ * jadi mintalah izin tertulis ke YLSA (ylsa@sabda.org) sebelum dipakai sungguhan. Wajib mencantumkan sumber.
+ * Matikan pengambilan online: update_option('ak_ayt_online', 'no') atau ubah setup.php.
+ */
+function ak_ayt_kitab() {
+    $n = ['Kejadian','Keluaran','Imamat','Bilangan','Ulangan','Yosua','Hakim-hakim','Rut','1 Samuel','2 Samuel','1 Raja-raja','2 Raja-raja','1 Tawarikh','2 Tawarikh','Ezra','Nehemia','Ester','Ayub','Mazmur','Amsal','Pengkhotbah','Kidung Agung','Yesaya','Yeremia','Ratapan','Yehezkiel','Daniel','Hosea','Yoel','Amos','Obaja','Yunus','Mikha','Nahum','Habakuk','Zefanya','Hagai','Zakharia','Maleakhi','Matius','Markus','Lukas','Yohanes','Kisah Para Rasul','Roma','1 Korintus','2 Korintus','Galatia','Efesus','Filipi','Kolose','1 Tesalonika','2 Tesalonika','1 Timotius','2 Timotius','Titus','Filemon','Ibrani','Yakobus','1 Petrus','2 Petrus','1 Yohanes','2 Yohanes','3 Yohanes','Yudas','Wahyu'];
+    return array_flip($n);
+}
+function ak_ayt_teks($ref) {
+    if (get_option('ak_ayt_online', 'yes') !== 'yes') return '';
+    $key = 'ak_ayt_' . md5($ref);
+    $cache = get_transient($key);
+    if ($cache !== false) return $cache;
+    if (!preg_match('/^(.+?)\s+(\d+):(\d+)(?:-(\d+))?$/u', $ref, $m)) return '';
+    $kitab = ak_ayt_kitab();
+    if (!isset($kitab[$m[1]])) return '';
+    $book = $kitab[$m[1]] + 1; $ch = (int) $m[2]; $v1 = (int) $m[3]; $v2 = isset($m[4]) && $m[4] !== '' ? (int) $m[4] : $v1;
+    $url = add_query_arg(['book' => $book, 'chapter' => $ch, 'source' => wp_parse_url(home_url(), PHP_URL_HOST)], 'https://api.ayt.co/v1/bible.php');
+    $res = wp_remote_get($url, ['timeout' => 6, 'user-agent' => 'toko-renungan/1.0', 'headers' => ['Accept' => 'application/json']]);
+    if (is_wp_error($res) || wp_remote_retrieve_response_code($res) !== 200) { set_transient($key, '', 10 * MINUTE_IN_SECONDS); return ''; }
+    $d = json_decode(wp_remote_retrieve_body($res), true);
+    $buku = is_array($d) ? reset($d) : null;
+    $rows = $buku['data'][(string) $ch] ?? null;
+    if (!is_array($rows)) { set_transient($key, '', 10 * MINUTE_IN_SECONDS); return ''; }
+    $out = [];
+    foreach ($rows as $row) {
+        $v = (int) ($row['verse'] ?? 0);
+        if ($v >= $v1 && $v <= $v2) $out[] = trim(preg_replace('/\s+/u', ' ', html_entity_decode(wp_strip_all_tags($row['text'] ?? ''), ENT_QUOTES, 'UTF-8')));
+    }
+    $teks = trim(implode(' ', array_filter($out)));
+    if (mb_strlen($teks) > 380) $teks = rtrim(mb_substr($teks, 0, 380), " ,;:") . '...';
+    set_transient($key, $teks, $teks ? 30 * DAY_IN_SECONDS : 10 * MINUTE_IN_SECONDS);
+    return $teks;
+}
+
 function ak_renungan_label($ts) {
     $hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
     $bulan = ['', 'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -61,20 +97,28 @@ function ak_renungan_item($offset = 0) {
     $i = ((int) floor(strtotime(wp_date('Y-m-d', $ts) . ' UTC') / 86400)) % count($d);
     return [$d[$i], $ts];
 }
+function ak_renungan_blok($ref) {
+    $teks = ak_ayt_teks($ref);
+    if ($teks) {
+        return '<blockquote class="ak-ren__teks">&ldquo;' . esc_html($teks) . '&rdquo;</blockquote>'
+            . '<div class="ak-ren__sumber">' . esc_html($ref) . ' &middot; AYT &copy; YLSA (<a href="https://ayt.co" target="_blank" rel="noopener">ayt.co</a>)</div>';
+    }
+    return '<p class="ak-ren__inti">Teks ayat belum dapat dimuat saat ini. Silakan baca ' . esc_html($ref) . ' di Alkitab Anda.</p>';
+}
 add_shortcode('renungan_harian', function () {
-    [$r, $ts] = ak_renungan_item(0);
-    [$ref, $judul, $inti, $teks] = $r;
-    $quote = $teks ? '<blockquote class="ak-ren__teks">' . esc_html($teks) . '</blockquote>' : '';
+    [$ref, $ts] = ak_renungan_item(0);
     return '<section class="ak-ren" aria-label="Renungan hari ini"><div class="ak-ren__tgl">Renungan hari ini &middot; ' . esc_html(ak_renungan_label($ts)) . '</div>'
-        . '<h3 class="ak-ren__ref">' . esc_html($ref) . '</h3><div class="ak-ren__judul">' . esc_html($judul) . '</div>'
-        . $quote . '<p class="ak-ren__inti">' . esc_html($inti) . '</p>'
-        . '<div class="ak-ren__foot">Ayat berganti setiap hari. <a href="' . esc_url(home_url('/renungan-harian/')) . '">Lihat renungan sepekan</a></div></section>';
+        . '<h3 class="ak-ren__ref">' . esc_html($ref) . '</h3>'
+        . ak_renungan_blok($ref)
+        . '<div class="ak-ren__foot">Ayat berganti setiap hari. <a href="' . esc_url(home_url('/renungan-harian/')) . '">Lihat ayat sepekan</a></div></section>';
 });
 add_shortcode('renungan_pekan', function () {
     $out = '<div class="ak-ren-list">';
     for ($o = 0; $o < 7; $o++) {
-        [$r, $ts] = ak_renungan_item($o);
-        $out .= '<article class="ak-ren-row"><div class="ak-ren-row__tgl">' . esc_html(ak_renungan_label($ts)) . '</div><div><h3>' . esc_html($r[0]) . ' &ndash; ' . esc_html($r[1]) . '</h3><p>' . esc_html($r[2]) . '</p></div></article>';
+        [$ref, $ts] = ak_renungan_item($o);
+        $teks = ak_ayt_teks($ref);
+        $out .= '<article class="ak-ren-row"><div class="ak-ren-row__tgl">' . esc_html(ak_renungan_label($ts)) . '</div><div><h3>' . esc_html($ref) . '</h3>'
+            . ($teks ? '<p>&ldquo;' . esc_html($teks) . '&rdquo;</p>' : '') . '</div></article>';
     }
-    return $out . '</div>';
+    return $out . '<p class="ak-ren__sumber">Teks Alkitab: AYT &copy; YLSA (<a href="https://ayt.co" target="_blank" rel="noopener">ayt.co</a>)</p></div>';
 });
