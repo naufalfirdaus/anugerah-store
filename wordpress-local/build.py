@@ -131,6 +131,7 @@ products_php = r"""<?php /* ANUGERAH-PRODUK */
 require_once '/wordpress/wp-load.php';
 if (!class_exists('WC_Product_Simple')) { echo 'WooCommerce belum aktif'; return; }
 $items = json_decode('%s', true);
+if (get_option('ak_menu_akun_id')) { echo 'produk sudah ada'; return; }   // contoh produk hanya diisi pada pemasangan pertama
 if (!defined('AK_SEEDING')) define('AK_SEEDING', true);   // penanda: simpanan ini dari skrip, bukan dari pengguna
 foreach ($items as $i) {
   $pid = wc_get_product_id_by_sku($i['sku']);

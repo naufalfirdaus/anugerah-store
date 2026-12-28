@@ -1,0 +1,4 @@
+# untuk hosting Apache: tolak berkas sensitif
+<FilesMatch "(\.sqlite|\.log|\.sql|^AKUN-LOKAL|^EMAIL-LOKAL)">
+  Require all denied
+</FilesMatch>

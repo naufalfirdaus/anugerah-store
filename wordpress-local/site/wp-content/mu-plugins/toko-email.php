@@ -37,6 +37,9 @@ add_action('phpmailer_init', function ($m) {
     $s = ak_email_setel();
     if ($s['sandi'] === '') return;
     $m->isSMTP(); $m->Host = $s['host']; $m->Port = (int) $s['port']; $m->SMTPSecure = (int) $s['port'] === 465 ? 'ssl' : 'tls';
+    // PHP di Playground tidak membawa daftar sertifikat: pakai milik WordPress (verifikasi sertifikat tetap aktif)
+    $ca = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
+    if (!ini_get('openssl.cafile') && is_readable($ca)) $m->SMTPOptions = ['ssl' => ['cafile' => $ca, 'verify_peer' => true, 'verify_peer_name' => true]];
     $m->SMTPAuth = true; $m->Username = $s['user']; $m->Password = $s['sandi']; $m->Timeout = 20;
     $m->setFrom($s['user'], get_bloginfo('name'), false);
 });

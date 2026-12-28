@@ -10,6 +10,6 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@wp-playground/cli": "^3.0.22"
+    "@wp-playground/cli": "^3.1.72"
   }
 }

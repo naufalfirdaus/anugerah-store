@@ -7,14 +7,15 @@ $NAMA = 'Anugerah Store';        // nama toko sementara
 require_once '/wordpress/wp-load.php';
 if (!class_exists('WC_Product_Simple')) { echo 'WooCommerce belum aktif'; return; }
 kses_remove_filters();                       // konten halaman memuat <svg>
-delete_user_meta(1, '_woocommerce_persistent_cart_1'); // keranjang sisa pengujian
-global $wpdb; $wpdb->query("DELETE FROM {$wpdb->prefix}woocommerce_sessions");
+// Pengaturan dan isi awal HANYA dipasang sekali. Perubahan Anda di wp-admin atau /pengelola/ tidak ditimpa saat server dinyalakan ulang.
+$ak_awal = !get_option('ak_menu_akun_id');
 
-// Tema aktif: Blocksy (tema buatan sendiri 'anugerah-store' disimpan sebagai cadangan)
+// Tema aktif: Blocksy
 require_once ABSPATH . 'wp-admin/includes/plugin.php';
 if (!is_plugin_active('blocksy-companion/blocksy-companion.php')) { activate_plugin('blocksy-companion/blocksy-companion.php'); }
 switch_theme('anugerah-blocksy');
 add_option('ak_wa', $WA);   // nomor WhatsApp admin diubah di /pengelola/, jangan ditimpa
+if ($ak_awal) {   // ===== isi awal, sekali saja =====
 update_option('permalink_structure', '/%postname%/');
 update_option('blogname', $NAMA);
 update_option('blogdescription', 'Alkitab, buku rohani, perhiasan, dan merchandise untuk keluarga Kristen');
@@ -83,7 +84,7 @@ $slide3 = $banner('Sedang diskon', 'Pilihan Alkitab, perhiasan, dan merchandise 
 $beranda = <<<HTML
 <!-- wp:columns {"isStackedOnMobile":true,"className":"ak-banner","style":{"spacing":{"blockGap":{"top":"0","left":"0"}}},"align":"full"} -->
 <div class="wp-block-columns alignfull is-layout-flex ak-banner">
-<!-- wp:column {"className":"ak-banner__text"} --><div class="wp-block-column ak-banner__text"><!-- wp:heading --><h2 class="wp-block-heading">Perlengkapan rohani</h2><!-- /wp:heading --><!-- wp:paragraph {"className":"ak-lead"} --><p class="ak-lead">Alkitab, buku renungan, perhiasan, merchandise, dan paket hadiah untuk keluarga Kristen.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><span class="ak-hl">Pesanan masuk sebelum jam 14.00 dikemas pada hari yang sama.</span></p><!-- /wp:paragraph --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"backgroundColor":"gold","textColor":"white"} --><div class="wp-block-button"><a class="wp-block-button__link has-white-color has-gold-background-color has-text-color has-background wp-element-button" href="/shop/">Belanja sekarang</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:paragraph {"className":"ak-contact"} --><p class="ak-contact">WhatsApp 0812 3456 7890 &middot; setiap hari 08.00 - 20.00</p><!-- /wp:paragraph --></div><!-- /wp:column -->
+<!-- wp:column {"className":"ak-banner__text"} --><div class="wp-block-column ak-banner__text"><!-- wp:heading --><h2 class="wp-block-heading">Perlengkapan rohani</h2><!-- /wp:heading --><!-- wp:paragraph {"className":"ak-lead"} --><p class="ak-lead">Alkitab, buku renungan, perhiasan, merchandise, dan paket hadiah untuk keluarga Kristen.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p><span class="ak-hl">Pesanan masuk sebelum jam 14.00 dikemas pada hari yang sama.</span></p><!-- /wp:paragraph --><!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"backgroundColor":"gold","textColor":"white"} --><div class="wp-block-button"><a class="wp-block-button__link has-white-color has-gold-background-color has-text-color has-background wp-element-button" href="/shop/">Belanja sekarang</a></div><!-- /wp:button --></div><!-- /wp:buttons --><!-- wp:paragraph {"className":"ak-contact"} --><p class="ak-contact">WhatsApp [ak_wa_teks] &middot; setiap hari 08.00 - 20.00</p><!-- /wp:paragraph --></div><!-- /wp:column -->
 <!-- wp:column {"className":"ak-banner__art"} --><div class="wp-block-column ak-banner__art"><!-- wp:html -->{$scene}<!-- /wp:html --></div><!-- /wp:column -->
 </div>
 <!-- /wp:columns -->
@@ -122,9 +123,9 @@ if ($shop) { wp_update_post(['ID' => $shop->ID, 'post_title' => 'Toko']); update
 // ---------- Halaman pendukung (isi contoh, ganti dengan data toko sebenarnya) ----------
 $halaman = [
  'tentang-kami' => ['Tentang Kami', '<!-- wp:paragraph --><p>Anugerah Store menyediakan Alkitab, buku rohani, perhiasan, merchandise, dan paket hadiah untuk keluarga Kristen.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Halaman ini masih berisi teks contoh. Ganti dengan cerita toko Anda: sejak kapan berjualan, siapa yang mengelola, dan bagaimana produk dipilih.</p><!-- /wp:paragraph -->'],
- 'faq' => ['FAQ', '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Bagaimana cara memesan?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Pilih produk, masukkan ke keranjang, isi alamat, lalu bayar lewat transfer bank.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Berapa ongkos kirimnya?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Ongkos kirim Rp15.000 ke seluruh Indonesia. Gratis ongkir untuk pembelian di atas Rp300.000.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Metode pembayaran apa yang tersedia?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Transfer bank. Pesanan diproses setelah bukti pembayaran kami terima.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Bisa memesan dalam jumlah besar untuk gereja?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Bisa. Hubungi kami lewat WhatsApp untuk harga dan pemesanan khusus.</p><!-- /wp:paragraph -->'],
+ 'faq' => ['FAQ', '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Bagaimana cara memesan?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Pilih produk, masukkan ke keranjang, isi alamat, lalu bayar lewat transfer bank.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Berapa ongkos kirimnya?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Ongkos kirim dihitung dari berat, ukuran, provinsi tujuan, dan ekspedisi yang dipilih. [ak_promo].</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Metode pembayaran apa yang tersedia?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Transfer bank. Unggah bukti transfer di halaman pesanan dalam 12 jam; pesanan diproses setelah kami verifikasi.</p><!-- /wp:paragraph --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Bisa memesan dalam jumlah besar untuk gereja?</h3><!-- /wp:heading --><!-- wp:paragraph --><p>Bisa. Hubungi kami lewat WhatsApp untuk harga dan pemesanan khusus.</p><!-- /wp:paragraph -->'],
  'renungan-harian' => ['Renungan Harian', '<!-- wp:shortcode -->[renungan_harian]<!-- /wp:shortcode --><!-- wp:heading {"level":3} --><h3 class="wp-block-heading">Sepekan ke depan</h3><!-- /wp:heading --><!-- wp:shortcode -->[renungan_pekan]<!-- /wp:shortcode -->'],
- 'kontak' => ['Kontak', '<!-- wp:paragraph --><p>Hubungi kami lewat WhatsApp di <a href="https://wa.me/' . $WA . '">wa.me/' . $WA . '</a>. Jam layanan setiap hari 08.00 - 20.00.</p><!-- /wp:paragraph --><!-- wp:paragraph --><p>Nomor di atas masih contoh. Ganti dengan nomor toko Anda.</p><!-- /wp:paragraph -->'],
+ 'kontak' => ['Kontak', '<!-- wp:paragraph --><p>Hubungi kami lewat WhatsApp di [ak_wa_link]. Jam layanan setiap hari 08.00 - 20.00.</p><!-- /wp:paragraph -->'],
 ];
 foreach ($halaman as $slug => [$judul, $isi]) {
     $ex = get_page_by_path($slug);
@@ -147,7 +148,7 @@ if (!isset($have['free_shipping'])) $have['free_shipping'] = $zone->add_shipping
 update_option('woocommerce_free_shipping_' . $have['free_shipping'] . '_settings', ['title' => 'Gratis ongkir', 'requires' => 'min_amount', 'min_amount' => '300000']);
 
 // ---------- Pembayaran: transfer bank (rekening contoh, ganti sebelum dipakai) ----------
-update_option('woocommerce_bacs_settings', ['enabled' => 'yes', 'title' => 'Transfer bank', 'description' => 'Transfer ke rekening toko. Pesanan diproses setelah pembayaran diterima.', 'instructions' => 'Mohon transfer sesuai total pesanan dan kirim bukti pembayaran lewat WhatsApp.']);
+update_option('woocommerce_bacs_settings', ['enabled' => 'yes', 'title' => 'Transfer bank', 'description' => 'Transfer ke rekening toko. Pesanan diproses setelah pembayaran diterima.', 'instructions' => 'Mohon transfer sesuai total pesanan, lalu unggah bukti di halaman pesanan dalam 12 jam.']);
 update_option('woocommerce_bacs_accounts', [['account_name' => $NAMA, 'account_number' => '0000000000', 'bank_name' => 'Bank (ganti)', 'sort_code' => '', 'iban' => '', 'bic' => '']]);
 update_option('woocommerce_cod_settings', ['enabled' => 'no']);
 
@@ -158,7 +159,7 @@ $row = function ($id, $start = [], $middle = [], $end = []) {
         ['id' => 'start', 'items' => $start], ['id' => 'middle', 'items' => $middle], ['id' => 'end', 'items' => $end],
         ['id' => 'start-middle', 'items' => []], ['id' => 'end-middle', 'items' => []]]];
 };
-$promo = '<p>Gratis ongkir untuk pembelian di atas Rp300.000</p>';
+$promo = '<p>[ak_promo]</p>';
 $device = function () use ($row) {
     return [
         $row('top-row', [], ['text']),
@@ -272,14 +273,6 @@ update_option('date_format', 'j F Y');   // tanggal gaya Indonesia: 27 Desember 
 // ---------- Pengelola toko: halaman panel, stok, dan tiga akun ----------
 update_option('woocommerce_manage_stock', 'yes');
 update_option('woocommerce_notify_low_stock_amount', '5');
-if ($mk2 = wp_get_nav_menu_object('Menu Akun')) update_option('ak_menu_akun_id', (int) $mk2->term_id);
-
-$pg = get_page_by_path('pengelola');
-$pargs = ['post_title' => 'Panel Pengelola', 'post_name' => 'pengelola', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:shortcode -->[ak_panel_pengelola]<!-- /wp:shortcode -->'];
-if ($pg) { $pargs['ID'] = $pg->ID; wp_update_post($pargs); $pg_id = $pg->ID; } else { $pg_id = wp_insert_post($pargs); }
-update_post_meta($pg_id, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'has_hero_section' => 'disabled']);
-update_post_meta($pg_id, '_yoast_wpseo_meta-robots-noindex', '1');
-
 // stok contoh untuk produk lama yang belum menghitung stok (sekali saja per produk)
 foreach (wc_get_products(['limit' => -1, 'status' => 'publish', 'type' => 'simple']) as $pr) {
     if (!$pr->get_manage_stock() && !get_post_meta($pr->get_id(), '_ak_stok_awal', true)) {
@@ -288,15 +281,27 @@ foreach (wc_get_products(['limit' => -1, 'status' => 'publish', 'type' => 'simpl
     }
 }
 
+if ($mk2 = wp_get_nav_menu_object('Menu Akun')) update_option('ak_menu_akun_id', (int) $mk2->term_id);
+}   // ===== akhir isi awal =====
+
+$pg = get_page_by_path('pengelola');
+$pargs = ['post_title' => 'Panel Pengelola', 'post_name' => 'pengelola', 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:shortcode -->[ak_panel_pengelola]<!-- /wp:shortcode -->'];
+$pg_id = $pg ? $pg->ID : wp_insert_post($pargs);
+update_post_meta($pg_id, 'blocksy_post_meta_options', ['page_structure_type' => 'type-4', 'has_hero_section' => 'disabled']);
+update_post_meta($pg_id, '_yoast_wpseo_meta-robots-noindex', '1');
+
 // Tiga akun. Kata sandi ACAK, dibuat sekali, disimpan di berkas lokal yang diabaikan git (bukan di kode dan bukan di chat).
 $akun = [
     'pelanggan' => ['role' => 'customer',       'email' => 'pelanggan@anugerah.test', 'nama' => ['Pelanggan', 'Contoh'], 'ket' => 'Pelanggan: belanja, lihat pesanan sendiri'],
     'pengelola' => ['role' => 'pengelola_toko', 'email' => 'pengelola@anugerah.test', 'nama' => ['Pengelola', 'Toko'],    'ket' => 'Pengelola toko: tambah stok dan produk di /pengelola/ (tanpa wp-admin)'],
-    'sysadmin'  => ['role' => 'administrator',  'email' => function_exists('ak_email_admin') && is_email(ak_email_admin()) ? ak_email_admin() : 'sysadmin@anugerah.test',  'nama' => ['Admin', 'Sistem'],     'ket' => 'Admin sistem: wp-admin penuh untuk pengaturan dan pemasangan'],
+    'sysadmin'  => ['role' => 'administrator',  'email' => function_exists('ak_email_admin') && is_email(ak_email_admin()) && (!($x = email_exists(ak_email_admin())) || $x === username_exists('sysadmin')) ? ak_email_admin() : 'sysadmin@anugerah.test',  'nama' => ['Admin', 'Sistem'],     'ket' => 'Admin sistem: wp-admin penuh untuk pengaturan dan pemasangan'],
 ];
 $token = get_option('ak_akun_berkas');
 if (!$token) { $token = wp_generate_password(12, false); update_option('ak_akun_berkas', $token); }
-$berkas = WP_CONTENT_DIR . '/AKUN-LOKAL-' . $token . '.txt';
+$berkas = WP_CONTENT_DIR . '/AKUN-LOKAL-' . $token . '.php';
+$lama = WP_CONTENT_DIR . '/AKUN-LOKAL-' . $token . '.txt';   // format lama, dipindahkan
+if (!file_exists($berkas) && file_exists($lama)) file_put_contents($berkas, "<?php exit; ?>\n" . file_get_contents($lama));
+if (file_exists($lama)) @unlink($lama);
 $simpan = [];
 if (is_readable($berkas)) foreach (file($berkas, FILE_IGNORE_NEW_LINES) as $baris) { $c = array_map('trim', explode('|', $baris)); if (count($c) >= 4 && isset($akun[$c[0]])) $simpan[$c[0]] = $c[1]; }
 foreach ($akun as $login => $d) {
@@ -318,7 +323,7 @@ foreach ($akun as $login => $d) {
         if ($d['role'] === 'customer') foreach (['billing_first_name' => $d['nama'][0], 'billing_last_name' => $d['nama'][1], 'billing_email' => $d['email'], 'billing_country' => 'ID'] as $k => $v) add_user_meta($uid, $k, $v, true);   // hanya bila belum ada
     }
 }
-$isi = "AKUN LOKAL (hanya untuk komputer ini)\n"
+$isi = "<?php exit; ?>\nAKUN LOKAL (hanya untuk komputer ini)\n"
      . "Berkas ini berisi kata sandi. JANGAN di-commit ke git dan JANGAN ikut diunggah ke hosting. Ganti semua kata sandi saat situs dipasang sungguhan.\n\n"
      . "Format: nama pengguna | kata sandi | peran | email | keterangan\n\n";
 foreach ($akun as $login => $d) $isi .= $login . ' | ' . $simpan[$login] . ' | ' . $d['role'] . ' | ' . $d['email'] . ' | ' . $d['ket'] . "\n";
@@ -335,18 +340,46 @@ if (function_exists('ak_email_admin') && ($s = get_user_by('login', 'sysadmin'))
     wp_update_user(['ID' => $s->ID, 'user_email' => ak_email_admin()]);
 }
 
-// Bersihkan akun uji (email @example.test) agar basis data tetap bersih
-require_once ABSPATH . 'wp-admin/includes/user.php';
-foreach (get_users(['search' => '*@example.test', 'search_columns' => ['user_email']]) as $u) { if (!user_can($u, 'manage_options')) wp_delete_user($u->ID); }
+// Akun bawaan Playground memakai kata sandi "password": ganti dengan acak (login otomatis tetap bisa lewat LOGIN_OTOMATIS=1)
+if (($a = get_user_by('login', 'admin')) && wp_check_password('password', $a->user_pass, $a->ID)) wp_set_password(wp_generate_password(32), $a->ID);
 
-// Hapus sisa data uji pada profil admin (checkout uji menyimpan alamat penagihan ke akun yang sedang login)
-foreach (get_users(['role' => 'administrator']) as $adm) {
-    if (get_user_meta($adm->ID, 'billing_email', true) === 'uji@example.test' || get_user_meta($adm->ID, 'billing_first_name', true) === 'Uji') {
-        foreach (['billing_first_name','billing_last_name','billing_address_1','billing_city','billing_postcode','billing_phone','billing_email','billing_country','first_name','last_name'] as $k) delete_user_meta($adm->ID, $k);
+// ---------- Pembaruan versi 2 (sekali) ----------
+if ((int) get_option('ak_setup_versi') < 2) {
+    $ganti = [
+        'WhatsApp 0812 3456 7890' => 'WhatsApp [ak_wa_teks]',
+        'Ongkos kirim Rp15.000 ke seluruh Indonesia. Gratis ongkir untuk pembelian di atas Rp300.000.' => 'Ongkos kirim dihitung dari berat, ukuran, provinsi tujuan, dan ekspedisi yang dipilih. [ak_promo].',
+        'Transfer bank. Pesanan diproses setelah bukti pembayaran kami terima.' => 'Transfer bank. Unggah bukti transfer di halaman pesanan dalam 12 jam; pesanan diproses setelah kami verifikasi.',
+    ];
+    foreach (['beranda', 'faq', 'kontak'] as $slug) {
+        if (!($h = get_page_by_path($slug))) continue;
+        $isi = strtr($h->post_content, $ganti);
+        if ($slug === 'kontak') $isi = preg_replace('#<a href="https://wa\.me/\d+">wa\.me/\d+</a>#', '[ak_wa_link]', str_replace('<!-- wp:paragraph --><p>Nomor di atas masih contoh. Ganti dengan nomor toko Anda.</p><!-- /wp:paragraph -->', '', $isi));
+        if ($isi !== $h->post_content) wp_update_post(['ID' => $h->ID, 'post_content' => wp_slash($isi)]);
     }
-}
-// Bersihkan pesanan uji (email uji@example.test) agar basis data tetap bersih
-foreach (wc_get_orders(['billing_email' => 'uji@example.test', 'limit' => -1]) as $o) { $o->delete(true); }
+    $hp = get_theme_mod('header_placements');
+    if (!empty($hp['sections'])) {
+        foreach ($hp['sections'] as &$sec) foreach ($sec['items'] as &$it) if (($it['id'] ?? '') === 'text') $it['values']['header_text'] = '<p>[ak_promo]</p>';
+        unset($sec, $it); set_theme_mod('header_placements', $hp);
+    }
+    $b = get_option('woocommerce_bacs_settings', []); $b['instructions'] = 'Mohon transfer sesuai total pesanan, lalu unggah bukti di halaman pesanan dalam 12 jam.'; update_option('woocommerce_bacs_settings', $b);
+    update_option('ak_ayt_online', 'no');   // teks AYT hanya untuk non-komersial: aktifkan di Pengaturan setelah ada izin
 
+    // Halaman kebijakan (DRAF, tinjau sebelum dipakai)
+    $draf = '<!-- wp:paragraph --><p><strong>Draf, belum ditinjau.</strong> Sesuaikan dengan praktik toko Anda.</p><!-- /wp:paragraph -->';
+    $p = function (...$x) { $o = ''; foreach ($x as [$j, $t]) $o .= '<!-- wp:heading {"level":3} --><h3 class="wp-block-heading">' . $j . '</h3><!-- /wp:heading --><!-- wp:paragraph --><p>' . $t . '</p><!-- /wp:paragraph -->'; return $o; };
+    $kebijakan = [
+        'syarat-ketentuan' => ['Syarat dan Ketentuan', $p(['Pemesanan', 'Pesanan dicatat setelah Anda menekan Buat pesanan. Stok disisihkan selama 12 jam.'], ['Pembayaran', 'Pembayaran lewat transfer bank dengan unggahan bukti. Tanpa bukti dalam 12 jam, pesanan batal otomatis.'], ['Pengiriman', 'Ongkos kirim dan perkiraan waktu mengikuti ekspedisi yang dipilih. Perkiraan waktu bukan jaminan.'], ['Harga', 'Harga dan ketersediaan dapat berubah sebelum pesanan dibuat.'])],
+        'kebijakan-pengembalian' => ['Kebijakan Pengembalian', $p(['Kapan bisa dikembalikan', 'Barang rusak, cacat, atau tidak sesuai pesanan dapat dilaporkan paling lambat 2 x 24 jam setelah diterima, disertai foto atau video saat membuka paket.'], ['Pengembalian dana', 'Setelah disetujui, dana ditransfer ke rekening Anda dalam 7 hari kerja.'], ['Cara melapor', 'Hubungi kami lewat WhatsApp [ak_wa_link] dengan nomor pesanan.'])],
+        'kebijakan-privasi' => ['Kebijakan Privasi', $p(['Data yang dikumpulkan', 'Nama, alamat, nomor telepon, email, riwayat pesanan, bukti transfer yang Anda unggah, dan alamat IP.'], ['Penggunaan', 'Untuk memproses dan mengirim pesanan, menghubungi Anda, dan mencegah penyalahgunaan.'], ['Pihak lain', 'Nama, alamat, dan telepon diteruskan ke ekspedisi yang Anda pilih. Email dikirim lewat penyedia email toko. Data tidak dijual.'], ['Hak Anda', 'Anda dapat meminta melihat, memperbaiki, atau menghapus data Anda lewat WhatsApp [ak_wa_link].'])],
+    ];
+    $footer = wp_get_nav_menu_object('Menu Footer');
+    foreach ($kebijakan as $slug => [$judul, $isi]) {
+        $h = get_page_by_path($slug);
+        $pid = $h ? $h->ID : wp_insert_post(wp_slash(['post_title' => $judul, 'post_name' => $slug, 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => $draf . $isi]));
+        if ($footer && !$h) wp_update_nav_menu_item($footer->term_id, 0, ['menu-item-title' => $judul, 'menu-item-url' => home_url("/$slug/"), 'menu-item-status' => 'publish', 'menu-item-type' => 'custom']);
+        if ($slug === 'kebijakan-privasi') update_option('wp_page_for_privacy_policy', $pid);
+    }
+    update_option('ak_setup_versi', 2);
+}
 flush_rewrite_rules();
 echo 'setup selesai';

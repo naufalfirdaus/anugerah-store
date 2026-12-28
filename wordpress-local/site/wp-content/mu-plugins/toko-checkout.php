@@ -111,9 +111,6 @@ add_filter('gettext', function ($t, $text) {
     return $m[$text] ?? $t;
 }, 31, 2);
 
-// ---- Server lokal (SQLite) tidak bisa menjalankan kunci stok sementara WooCommerce: semua pesanan jadi "stok tidak cukup".
-// Dimatikan hanya pada SQLite; di hosting MySQL tetap aktif. Stok tetap dicek dan dikurangi seperti biasa.
-add_filter('woocommerce_hold_stock_for_checkout', function ($aktif) { global $wpdb; return $wpdb instanceof WP_SQLite_DB ? false : $aktif; });
 
 // ---- Aturan alamat Indonesia (skrip bawaan WooCommerce menimpa label di atas tanpa ini) ----
 add_filter('woocommerce_get_country_locale', function ($l) {
@@ -122,3 +119,21 @@ add_filter('woocommerce_get_country_locale', function ($l) {
     $l['ID']['state']['label'] = 'Provinsi';
     return $l;
 });
+
+// ---- Pesan keranjang yang masih berbahasa Inggris ----
+add_filter('wc_add_to_cart_message_html', function ($m, $produk) {
+    $nama = [];
+    foreach ((array) $produk as $id => $n) $nama[] = '&ldquo;' . esc_html(get_the_title($id)) . '&rdquo;';
+    return '<a href="' . esc_url(wc_get_cart_url()) . '" class="button wc-forward">Lihat keranjang</a> ' . implode(', ', $nama) . ' sudah masuk keranjang.';
+}, 20, 2);
+add_filter('gettext', function ($t, $text) {
+    static $m = [
+        '%s removed.' => '%s dihapus.', 'Undo?' => 'Batalkan?', 'Add to cart' => 'Tambah ke keranjang', 'Read more' => 'Lihat produk',
+        'Sorry, we do not have enough "%1$s" in stock to fulfill your order (%2$s available). We apologize for any inconvenience caused.' => 'Stok "%1$s" tidak cukup (tersedia %2$s).',
+        'You cannot add that amount to the cart &mdash; we have %1$s in stock and you already have %2$s in your cart.' => 'Jumlah melebihi stok: tersedia %1$s, di keranjang sudah %2$s.',
+        'Sorry, "%s" is not in stock. Please edit your cart and try again. We apologize for any inconvenience caused.' => '"%s" sedang habis. Ubah keranjang lalu coba lagi.',
+        'Out of stock' => 'Stok habis', '%s in stock' => 'Stok %s', 'SKU:' => 'SKU:', 'Category:' => 'Kategori:', 'Related products' => 'Produk terkait', 'Description' => 'Deskripsi', 'Additional information' => 'Informasi tambahan',
+        'Default sorting' => 'Urutan bawaan', 'Sort by popularity' => 'Terlaris', 'Sort by latest' => 'Terbaru', 'Sort by price: low to high' => 'Harga terendah', 'Sort by price: high to low' => 'Harga tertinggi', 'Sale!' => 'Diskon',
+    ];
+    return $m[$text] ?? $t;
+}, 36, 2);

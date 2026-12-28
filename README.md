@@ -10,10 +10,15 @@ Butuh Node.js 22 atau lebih baru.
     npm install
     ./start.sh
 
-Situs terbuka di http://127.0.0.1:9400 (login admin otomatis). WordPress, WooCommerce,
-Blocksy, dan Blocksy Companion diunduh dari wordpress.org pada start pertama.
-Unduh Blocksy dan Blocksy Companion ke `site/wp-content/themes` dan `site/wp-content/plugins`
-bila belum ada.
+Situs terbuka di http://127.0.0.1:9400 dan **hanya bisa diakses dari komputer ini** (`penjaga.cjs`).
+Untuk masuk otomatis sebagai admin saat mengembangkan: `LOGIN_OTOMATIS=1 ./start.sh`.
+Unduh Blocksy dan Blocksy Companion ke `site/wp-content/themes` dan `site/wp-content/plugins` bila belum ada.
+
+Uji otomatis (memakai salinan data, situs asli tidak berubah): `./tes.sh`
+
+## Sebelum dipakai berjualan
+Server ini untuk pengembangan, **bukan untuk produksi**. Pasang di hosting WordPress dengan MySQL, HTTPS, dan cadangan otomatis.
+Di **Dashboard toko > Pengaturan**, ganti nomor WhatsApp dan rekening bank. Ganti juga tarif ekspedisi, berat dan ukuran produk, foto, dan tinjau halaman kebijakan.
 
 ## Struktur
 - `wordpress-local/build.py`: sumber data produk, renungan harian, harga diskon. Jalankan `python3 build.py` setelah mengubahnya.
@@ -26,7 +31,7 @@ bila belum ada.
 
 ## Akun dan peran
 Tiga akun disiapkan otomatis oleh `setup.php` dengan kata sandi **acak** yang disimpan di
-`wordpress-local/site/wp-content/AKUN-LOKAL-<acak>.txt` (diabaikan git; jangan di-commit atau diunggah).
+`wordpress-local/site/wp-content/AKUN-LOKAL-<acak>.php` (diabaikan git; jangan di-commit atau diunggah).
 
 | Akun | Peran | Kegunaan |
 |---|---|---|
@@ -35,7 +40,6 @@ Tiga akun disiapkan otomatis oleh `setup.php` dengan kata sandi **acak** yang di
 | `sysadmin` | Administrator | wp-admin penuh untuk pengaturan dan pemasangan |
 
 Akun `admin` (kata sandi bawaan Playground) hanya untuk masuk otomatis di mesin lokal. Hapus sebelum situs dipasang sungguhan.
-Untuk menguji sebagai pengunjung atau pelanggan: `TANPA_LOGIN=1 ./start.sh`.
 
 ## Ongkir ekspedisi
 Pelanggan memilih JNE, J&T, Lion Parcel, atau TIKI di keranjang dan checkout. Ongkir = tarif per kg (menurut provinsi tujuan,
@@ -44,7 +48,7 @@ dibulatkan ke atas dengan toleransi 0,3 kg. Berat dan ukuran diisi di `/pengelol
 
 **Semua tarif, batas berat, batas ukuran, serta berat produk bawaan adalah contoh**, bukan tarif resmi ekspedisi.
 Ubah tarif di wp-admin: WooCommerce > Pengaturan > Pengiriman > Seluruh Indonesia > Ekspedisi.
-Pesanan di atas Rp300.000 tetap gratis ongkir dengan ekspedisi pilihan pelanggan.
+Belanja di atas Rp300.000 mendapat potongan ongkir (bawaan paling banyak Rp30.000, diubah di Pengaturan).
 
 ## Login dan email
 - Setelah masuk atau mendaftar, pengguna dibawa ke beranda.
@@ -62,7 +66,6 @@ Pesanan di atas Rp300.000 tetap gratis ongkir dengan ekspedisi pilihan pelanggan
 - `/pengelola/` berisi menu Ringkasan (grafik penjualan), Pesanan, dan Produk, untuk pengelola dan admin.
 - Akun staf melihat toko tanpa keranjang dan tombol beli.
 - Tahap pesanan: dibayar, dikemas, dikirim (dengan nomor resi), sampai. Diperbarui manual; tidak tersambung ke sistem ekspedisi.
-- Uji dengan login otomatis (`./start.sh`) masuk sebagai admin, jadi keranjang tidak tampil. Pakai `TANPA_LOGIN=1 ./start.sh` untuk mencoba sebagai pelanggan.
 
 ## Analytics
 wp-admin > Analytics diisi langsung setiap pesanan berubah, dan hanya menghitung pesanan yang sudah dibayar.

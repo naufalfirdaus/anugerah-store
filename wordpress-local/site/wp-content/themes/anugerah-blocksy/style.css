@@ -611,3 +611,50 @@ a.ak-kpi:hover { border-color: #C9962C; }
 .ak-tabnav__akun { margin-left: auto; display: flex; }
 .ak-tabnav__akun a { font-weight: 400; font-size: 14px; padding: 11px 12px; }
 @media (max-width: 640px) { .ak-tabnav { flex-wrap: wrap; } .ak-tabnav a { padding: 10px 12px; } .ak-tabnav__akun { margin-left: 0; } }
+
+/* ---------- Ponsel ---------- */
+@media (max-width: 689px) {
+  [data-device="mobile"] [data-id="logo"] .site-title { font-size: 15px !important; white-space: nowrap; }
+  [data-device="mobile"] .ct-header-cart .ct-label { display: none !important; }
+  [data-device="mobile"] [data-row="middle"] [data-column="middle"] { margin: 0 4px; }
+  [data-device="mobile"] [data-row="middle"] [data-items] > * { margin-inline: 4px !important; }
+  [data-device="mobile"] [data-row="middle"] .ct-container { grid-template-columns: auto 1fr auto !important; }
+  .ak-steps-bar ol { gap: 6px; flex-wrap: nowrap; justify-content: space-between; }
+  .ak-steps-bar__nm { font-size: 11px !important; white-space: normal; text-align: center; }
+  .ak-steps-bar li, .ak-steps-bar li > a { flex-direction: column; gap: 4px; }
+  .ak-steps-bar li::after { display: none !important; }
+  /* tabel dashboard menjadi kartu bertumpuk, tombol aksi selalu terlihat */
+  .ak-panel__tabel table { min-width: 0 !important; display: block; }
+  .ak-panel__tabel thead { display: none; }
+  .ak-panel__tabel tbody { display: block; }
+  .ak-panel__tabel tr { display: block; padding: 10px 0; border-bottom: 2px solid #e6e6e6; }
+  .ak-panel__tabel td { display: block; width: auto !important; padding: 4px 0 !important; border: 0 !important; text-align: left !important; }
+  .ak-pesanan__aksi { justify-content: flex-start; }
+  .ak-panel__kartu { padding: 16px !important; }
+  .ak-panel__form { grid-template-columns: 1fr !important; }
+  .ak-pesanan__aksi input { width: 100%; }
+}
+@media (max-width: 689px) {
+  [data-device="mobile"] [data-id="logo"] .site-title a { font-size: 15px !important; }
+  [data-device="mobile"] [data-id="logo"] .site-title-container { overflow: hidden; }
+}
+@media (max-width: 689px) {
+  .woocommerce-cart-form table.shop_table { display: block; width: 100% !important; box-sizing: border-box; }
+  .woocommerce-cart-form table.shop_table thead { display: none; }
+  .woocommerce-cart-form table.shop_table tbody, .woocommerce-cart-form table.shop_table tbody > tr:not(.cart_item), .woocommerce-cart-form table.shop_table td.actions { display: block; width: 100%; box-sizing: border-box; }
+  .woocommerce-cart-form table.shop_table tr.cart_item { box-sizing: border-box; max-width: 100%; }
+  .woocommerce-cart-form td.actions input, .woocommerce-cart-form td.actions button { max-width: 100%; box-sizing: border-box; }
+}
+@media (max-width: 689px) {
+  .woocommerce-cart-form table.shop_table tr.cart_item { position: relative; width: 100%; }
+  .woocommerce-cart-form table.shop_table tr.cart_item td.product-remove { position: absolute; top: 8px; right: 0; margin: 0; padding: 0; width: auto; }
+  .woocommerce-cart-form table.shop_table tr.cart_item td.product-name { padding-right: 36px; }
+  .ak-wa { padding: 11px; }
+  .ak-wa span { display: none; }
+}
+@media (max-width: 689px) {
+  .woocommerce-cart-form table.shop_table tr.cart_item { display: flex; gap: 0; }
+  .woocommerce-cart-form table.shop_table tr.cart_item td.product-thumbnail { flex: 0 0 76px; width: 76px; padding-right: 10px; box-sizing: border-box; }
+  .woocommerce-cart-form table.shop_table tr.cart_item td.product-name { flex: 1 1 0; min-width: 0; padding-right: 0; }
+  .woocommerce-cart-form table.shop_table tr.cart_item td.product-name > div { gap: 8px !important; }
+}

@@ -36,7 +36,7 @@ add_action('template_redirect', function () {
 /* ================= Menu dashboard ================= */
 function ak_tab_nav() {
     $h = '<nav class="ak-tabnav" aria-label="Menu dashboard">';
-    foreach (['ringkasan' => 'Ringkasan', 'pesanan' => 'Pesanan', 'produk' => 'Produk'] as $k => $v) $h .= '<a href="#' . $k . '" data-ke="' . $k . '">' . $v . '</a>';
+    foreach (['ringkasan' => 'Ringkasan', 'pesanan' => 'Pesanan', 'produk' => 'Produk', 'pengaturan' => 'Pengaturan'] as $k => $v) $h .= '<a href="#' . $k . '" data-ke="' . $k . '">' . $v . '</a>';
     return $h . '<span class="ak-tabnav__akun"><a href="' . esc_url(wc_get_endpoint_url('edit-account', '', wc_get_page_permalink('myaccount'))) . '">Detail akun</a><a href="' . esc_url(wc_logout_url()) . '">Keluar</a></span></nav>';
 }
 function ak_tab_js() {
@@ -45,11 +45,12 @@ function ak_tab_js() {
 var p=document.querySelector(".ak-panel");if(!p)return;
 var nav=p.querySelectorAll(".ak-tabnav a[data-ke]"),isi=p.querySelectorAll(".ak-tab");
 function dari(){var h=location.hash.slice(1),q=new URLSearchParams(location.search);
-if(h==="ringkasan"||h==="pesanan"||h==="produk")return h;
+if(h==="ringkasan"||h==="pesanan"||h==="produk"||h==="pengaturan")return h;
 if(h==="stok"||h==="tambah-produk"||h==="ubah-produk")return "produk";
 if(q.has("ubah"))return "produk";if(q.has("pesanan"))return "pesanan";return "ringkasan";}
 function atur(){var t=dari();isi.forEach(function(e){e.classList.toggle("is-aktif",e.dataset.tab===t);});
 nav.forEach(function(a){var y=a.dataset.ke===t;a.classList.toggle("is-aktif",y);if(y)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
+p.addEventListener("submit",function(e){var t=e.target.getAttribute("data-tanya");if(t&&!window.confirm(t))e.preventDefault();});
 p.classList.add("ak-panel--tab");atur();window.addEventListener("hashchange",atur);
 })();</script>';
 }

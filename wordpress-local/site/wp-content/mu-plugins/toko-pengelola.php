@@ -279,6 +279,7 @@ add_shortcode('ak_panel_pengelola', function () {
     return '<div class="ak-panel"><div class="ak-panel__kepala"><div><h2>Dashboard Toko</h2><p>Halo, <strong>' . esc_html($u->display_name) . '</strong>. Pantau penjualan, urus pesanan, dan kelola produk.</p></div></div>' . $notif . ak_tab_nav()
         . '<div class="ak-tab" data-tab="ringkasan">' . apply_filters('ak_panel_ringkasan', '') . '</div>'
         . '<div class="ak-tab" data-tab="pesanan">' . apply_filters('ak_panel_pesanan', '') . '</div>'
+        . '<div class="ak-tab" data-tab="pengaturan">' . apply_filters('ak_panel_pengaturan', '') . '</div>'
         . '<div class="ak-tab" data-tab="produk"><div class="ak-panel__ringkas"><span><b>' . $total . '</b> produk</span><span class="is-tipis"><b>' . $tipis . '</b> menipis</span><span class="is-habis"><b>' . $habis . '</b> habis</span></div>' . $kartu_ubah
         . '<section id="tambah-produk" class="ak-panel__kartu ak-panel__kartu--tambah"><h3>Tambah produk baru</h3>'
         . '<form method="post" action="' . esc_url($kunci) . '" enctype="multipart/form-data" class="ak-panel__form"><input type="hidden" name="action" value="ak_produk_tambah">' . $n2

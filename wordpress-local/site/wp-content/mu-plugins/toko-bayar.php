@@ -15,7 +15,10 @@ function ak_uang($n) { return 'Rp' . number_format((float) $n, 0, ',', '.'); }
 function ak_wa_admin() { return preg_replace('/\D/', '', (string) get_option('ak_wa')); }
 
 /* ---------- Batas waktu ---------- */
-add_action('woocommerce_checkout_order_created', function ($o) { $o->update_meta_data('_ak_batas', time() + AK_BATAS_JAM * HOUR_IN_SECONDS); $o->save(); });
+function ak_pasang_batas($o) { if ($o && !$o->get_meta('_ak_batas')) { $o->update_meta_data('_ak_batas', time() + AK_BATAS_JAM * HOUR_IN_SECONDS); $o->save(); } }
+add_action('woocommerce_checkout_order_created', 'ak_pasang_batas');
+// cadangan untuk jalur pemesanan lain dari sisi pembeli (bukan pesanan yang dibuat admin di wp-admin)
+add_action('woocommerce_order_status_on-hold', function ($id, $o) { if (!is_admin()) ak_pasang_batas($o); }, 10, 2);
 add_filter('woocommerce_get_checkout_order_received_url', function ($url, $o) { return $o->get_payment_method() === 'bacs' ? ak_bayar_url($o) : $url; }, 20, 2);
 
 /* Hanya pesanan yang punya batas waktu (dibuat sejak fitur ini ada) dan belum mengirim bukti */
@@ -65,6 +68,11 @@ function ak_unggah_bukti() {
     if ((int) $f['size'] > 3 * 1024 * 1024) $gagal('ukuran');
     $cek = wp_check_filetype_and_ext($f['tmp_name'], $f['name'], ['jpg|jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'pdf' => 'application/pdf']);
     if (empty($cek['type'])) $gagal('jenis');
+    // periksa isinya, bukan hanya nama berkas
+    if ($cek['type'] === 'application/pdf') { if (file_get_contents($f['tmp_name'], false, null, 0, 5) !== '%PDF-') $gagal('jenis'); }
+    elseif (!($uk = @getimagesize($f['tmp_name'])) || $uk[0] < 100 || $uk[1] < 100) $gagal('jenis');
+    if ((int) $o->get_meta('_ak_unggah_n') >= 5) $gagal('sering');
+    $o->update_meta_data('_ak_unggah_n', (int) $o->get_meta('_ak_unggah_n') + 1);
 
     ak_bukti_hapus($o);
     wp_mkdir_p(AK_BUKTI_DIR);
@@ -102,6 +110,14 @@ add_action('admin_post_ak_pesanan_aksi', function () {
     $o = wc_get_order($id); $aksi = sanitize_key($_POST['aksi'] ?? '');
     if (!$o) wp_die('Pesanan tidak ditemukan.', 'Tidak ditemukan', ['response' => 404]);
     $s = $o->get_status(); $pesan = 'Aksi tidak bisa dipakai pada status pesanan ini.'; $jenis = 'galat';
+    if ($aksi === 'refund' && in_array($s, ['processing', 'completed'], true)) {
+        if (empty($_POST['yakin'])) { ak_flash('galat', 'Centang "uang sudah dikembalikan" lebih dulu.'); wp_safe_redirect(home_url('/pengelola/') . '#pesanan'); exit; }
+        $baris = [];
+        foreach ($o->get_items(['line_item', 'shipping']) as $iid => $it) $baris[$iid] = ['qty' => $it->get_type() === 'line_item' ? $it->get_quantity() : 0, 'refund_total' => $it->get_total(), 'refund_tax' => []];
+        $r = wc_create_refund(['order_id' => $id, 'amount' => $o->get_total() - $o->get_total_refunded(), 'reason' => 'Refund penuh oleh pengelola', 'line_items' => $baris, 'restock_items' => true, 'refund_payment' => false]);
+        ak_flash(is_wp_error($r) ? 'galat' : 'ok', is_wp_error($r) ? 'Refund gagal: ' . $r->get_error_message() : 'Pesanan #' . $id . ' dicatat refund penuh, stok dikembalikan, dan pelanggan diberi tahu lewat email.');
+        wp_safe_redirect(home_url('/pengelola/') . '#pesanan'); exit;
+    }
     if ($aksi === 'terima' && in_array($s, ['on-hold', 'pending'], true)) {
         $o->payment_complete(); if ($o->get_status() !== 'processing') $o->update_status('processing');
         $pesan = 'Pembayaran pesanan #' . $id . ' diterima. Pelanggan diberi tahu lewat email.'; $jenis = 'ok';
@@ -120,17 +136,13 @@ add_action('admin_post_ak_pesanan_aksi', function () {
     ak_flash($jenis, $pesan);
     wp_safe_redirect(home_url('/pengelola/') . '#pesanan'); exit;
 });
-add_action('admin_post_ak_wa_simpan', function () {
-    if (!current_user_can('kelola_toko_depan')) wp_die('Anda tidak berhak.', 'Akses ditolak', ['response' => 403]);
-    check_admin_referer('ak_wa', 'ak_nonce');
-    $n = preg_replace('/\D/', '', (string) wp_unslash($_POST['wa'] ?? ''));
-    if (strpos($n, '0') === 0) $n = '62' . substr($n, 1);
-    if (preg_match('/^62\d{8,13}$/', $n)) { update_option('ak_wa', $n); ak_flash('ok', 'Nomor WhatsApp admin disimpan.'); }
-    else ak_flash('galat', 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890.');
-    wp_safe_redirect(home_url('/pengelola/') . '#pesanan'); exit;
-});
-
 /* ---------- Bagian "Pesanan" di panel pengelola ---------- */
+function ak_tombol($id, $aksi, $teks, $isian = '', $tanya = '') {
+    return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"' . ($tanya ? ' data-tanya="' . esc_attr($tanya) . '"' : '') . '><input type="hidden" name="action" value="ak_pesanan_aksi"><input type="hidden" name="pesanan" value="' . (int) $id . '"><input type="hidden" name="aksi" value="' . $aksi . '">' . wp_nonce_field('ak_aksi_' . $id, 'ak_nonce', true, false) . $isian . '<button type="submit" class="ak-pesanan__btn ak-pesanan__btn--' . $aksi . '">' . $teks . '</button></form>';
+}
+function ak_tombol_refund($o) {
+    return ak_tombol($o->get_id(), 'refund', 'Refund', '<label class="ak-panel__cek"><input type="checkbox" name="yakin" value="1" required> Uang sudah dikembalikan</label>', 'Catat refund penuh ' . ak_uang($o->get_total()) . ' untuk pesanan #' . $o->get_id() . '? Tidak bisa dibatalkan.');
+}
 add_filter('ak_panel_pesanan', function () {
     $post = esc_url(admin_url('admin-post.php'));
     $sorot = (int) ($_GET['pesanan'] ?? 0);   // phpcs:ignore WordPress.Security.NonceVerification
@@ -138,12 +150,10 @@ add_filter('ak_panel_pesanan', function () {
     foreach (wc_get_orders(['status' => ['on-hold', 'pending', 'processing'], 'limit' => -1, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o) {
         $id = $o->get_id(); $s = $o->get_status(); $bukti = $o->get_meta('_ak_bukti'); $batas = (int) $o->get_meta('_ak_batas');
         if ($s === 'processing') { $label = ak_kirim_label($o); $kls = 'ok'; }
-        elseif ($bukti) { $label = 'Cek bukti'; $kls = 'tipis'; }
+        elseif ($bukti) { $jam = (int) floor((time() - (int) $bukti['waktu']) / HOUR_IN_SECONDS); $label = 'Cek bukti' . ($jam >= 1 ? ', menunggu ' . $jam . ' jam' : ''); $kls = $jam >= 24 ? 'habis' : 'tipis'; }
         else { $label = 'Belum bayar' . ($batas ? ', batas ' . wp_date('j M H:i', $batas) : ''); $kls = 'tanpa'; }
         $isi = []; foreach ($o->get_items() as $it) $isi[] = $it->get_name() . ' x' . $it->get_quantity();
-        $tombol = function ($aksi, $teks, $isian = '') use ($id, $post) {
-            return '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="ak_pesanan_aksi"><input type="hidden" name="pesanan" value="' . $id . '"><input type="hidden" name="aksi" value="' . $aksi . '">' . wp_nonce_field('ak_aksi_' . $id, 'ak_nonce', true, false) . $isian . '<button type="submit" class="ak-pesanan__btn ak-pesanan__btn--' . $aksi . '">' . $teks . '</button></form>';
-        };
+        $tombol = function ($aksi, $teks, $isian = '', $tanya = '') use ($id) { return ak_tombol($id, $aksi, $teks, $isian, $tanya); };
         $aksi = '';
         if ($bukti) $aksi .= '<a class="ak-panel__ubah" target="_blank" href="' . esc_url(add_query_arg(['action' => 'ak_bukti_lihat', 'pesanan' => $id], admin_url('admin-post.php'))) . '">Lihat bukti</a>';
         if ($s === 'processing') {
@@ -151,19 +161,19 @@ add_filter('ak_panel_pesanan', function () {
             if ($k['tahap'] === '') $aksi .= $tombol('kemas', 'Mulai kemas');
             elseif ($k['tahap'] === 'dikemas') $aksi .= $tombol('kirim', 'Kirim', '<input type="text" name="resi" required minlength="6" maxlength="40" placeholder="Nomor resi" aria-label="Nomor resi pesanan ' . $id . '">');
             else $aksi .= '<small>Resi ' . esc_html($k['resi']) . '</small>' . $tombol('sampai', 'Sudah sampai');
+            $aksi .= ak_tombol_refund($o);
         }
-        else $aksi .= $tombol('terima', 'Terima bayar') . ($bukti ? $tombol('tolak', 'Tolak bukti') : '') . $tombol('batal', 'Batalkan');
+        else $aksi .= $tombol('terima', 'Terima bayar', '', 'Sudah cocok dengan mutasi rekening untuk pesanan #' . $id . ' sebesar ' . ak_uang($o->get_total()) . '?') . ($bukti ? $tombol('tolak', 'Tolak bukti', '', 'Tolak bukti pesanan #' . $id . '?') : '') . $tombol('batal', 'Batalkan', '', 'Batalkan pesanan #' . $id . '?');
         $baris .= '<tr' . ($sorot === $id ? ' class="is-sorot"' : '') . '><td><strong>#' . $id . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</strong><small>' . esc_html(implode(', ', $isi)) . '</small><small>' . esc_html($o->get_shipping_method() . ' ke ' . ($o->get_shipping_city() ?: $o->get_billing_city())) . '</small></td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td><span class="ak-stok ak-stok--' . $kls . '">' . esc_html($label) . '</span></td><td><div class="ak-pesanan__aksi">' . $aksi . '</div></td></tr>';
     }
     $riwayat = '';
-    foreach (wc_get_orders(['status' => ['completed', 'cancelled'], 'limit' => -1, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o)
-        $riwayat .= '<tr><td>#' . $o->get_id() . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td>' . esc_html(ak_kirim_label($o)) . '</td></tr>';
-    if ($riwayat) $riwayat = '<details class="ak-riwayat"><summary>Riwayat: selesai dan dibatalkan</summary><div data-hal="riwayat" data-satuan="pesanan"><div class="ak-panel__tabel"><table><tbody>' . $riwayat . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div></div></details>';
+    foreach (wc_get_orders(['status' => ['completed', 'cancelled', 'refunded'], 'limit' => 100, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o)
+        $riwayat .= '<tr><td>#' . $o->get_id() . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td>' . esc_html(ak_kirim_label($o)) . '</td><td><div class="ak-pesanan__aksi">' . ($o->get_status() === 'completed' ? ak_tombol_refund($o) : '') . '</div></td></tr>';
+    if ($riwayat) $riwayat = '<details class="ak-riwayat"><summary>Riwayat: selesai, dibatalkan, dan refund (100 terakhir)</summary><div data-hal="riwayat" data-satuan="pesanan"><div class="ak-panel__tabel"><table><tbody>' . $riwayat . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div></div></details>';
     return '<section id="pesanan" class="ak-panel__kartu"><h3>Pesanan berjalan</h3><p class="ak-panel__bantu">Cocokkan bukti dengan mutasi rekening sebelum menekan <b>Terima bayar</b>. Pesanan tanpa bukti batal otomatis setelah ' . AK_BATAS_JAM . ' jam.</p>'
         . ($baris ? '<div data-hal="pesanan" data-satuan="pesanan"><div class="ak-panel__tabel"><table><thead><tr><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' . $baris . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div></div>' : '<p>Belum ada pesanan berjalan.</p>')
         . $riwayat
-        . '<form method="post" action="' . $post . '" class="ak-pesanan__wa"><input type="hidden" name="action" value="ak_wa_simpan">' . wp_nonce_field('ak_wa', 'ak_nonce', true, false)
-        . '<label for="ak_wa_no">Nomor WhatsApp admin</label><input id="ak_wa_no" name="wa" type="tel" required value="' . esc_attr(ak_wa_admin()) . '"><button type="submit" class="ak-panel__ubah">Simpan nomor</button></form></section>';
+        . '</section>';
 });
 
 /* ---------- Halaman /bayar/ ---------- */
@@ -180,7 +190,7 @@ add_shortcode('ak_bayar', function () {
         foreach (['Transfer', 'Verifikasi', 'Pembayaran diterima'] as $i => $t) $h .= '<li class="' . ($i + 1 < $tahap || $tahap === 3 ? 'is-lewat' : ($i + 1 === $tahap ? 'is-kini' : '')) . '">' . $t . '</li>';
         $h .= '</ol>';
     }
-    $galat = ['berkas' => 'Pilih berkas bukti transfer lalu kirim lagi.', 'ukuran' => 'Ukuran berkas maksimal 3 MB.', 'jenis' => 'Berkas harus JPG, PNG, WebP, atau PDF.', 'status' => 'Pesanan ini sudah tidak menunggu pembayaran.'];
+    $galat = ['berkas' => 'Pilih berkas bukti transfer lalu kirim lagi.', 'ukuran' => 'Ukuran berkas maksimal 3 MB.', 'jenis' => 'Berkas harus JPG, PNG, WebP, atau PDF.', 'status' => 'Pesanan ini sudah tidak menunggu pembayaran.', 'sering' => 'Terlalu sering mengirim bukti untuk pesanan ini. Hubungi kami lewat WhatsApp.'];
     $g = sanitize_key($_GET['galat'] ?? '');   // phpcs:ignore WordPress.Security.NonceVerification
     if (isset($galat[$g])) $h .= '<div class="ak-panel__notif ak-panel__notif--galat" role="alert">' . $galat[$g] . '</div>';
 
@@ -188,7 +198,8 @@ add_shortcode('ak_bayar', function () {
     foreach ($o->get_items() as $it) $ringkas .= '<li>' . esc_html($it->get_name()) . ' &times; ' . (int) $it->get_quantity() . '</li>';
     $ringkas .= '<li>Ongkir: ' . esc_html($o->get_shipping_method()) . ' (' . esc_html(ak_uang($o->get_shipping_total())) . ')</li></ul></div>';
 
-    if (in_array($s, ['cancelled', 'failed', 'refunded'], true)) {
+    if ($s === 'refunded') return $h . '<h2>Dana pesanan #' . esc_html($no) . ' dikembalikan</h2><p>Kami sudah mencatat pengembalian ' . esc_html(ak_uang($o->get_total_refunded())) . '. Bila dana belum masuk, hubungi kami lewat WhatsApp.</p>' . $ringkas . '<a class="ak-daftar__btn" href="' . esc_url(wc_get_page_permalink('shop')) . '">Belanja lagi</a></div>';
+    if (in_array($s, ['cancelled', 'failed'], true)) {
         return $h . '<h2>Pesanan #' . esc_html($no) . ' dibatalkan</h2><p>Pembayaran tidak diterima dalam batas waktu, atau pesanan dibatalkan. Jangan transfer untuk pesanan ini. Bila sudah terlanjur, hubungi kami lewat WhatsApp.</p><a class="ak-daftar__btn" href="' . esc_url(wc_get_page_permalink('shop')) . '">Belanja lagi</a></div>';
     }
     if ($tahap === 3) {
@@ -245,3 +256,7 @@ add_filter('gettext', function ($t, $text) {
 add_filter('woocommerce_email_subject_cancelled_order', function ($t, $o = null) { return $o ? '[' . get_bloginfo('name') . '] Pesanan #' . $o->get_order_number() . ' dibatalkan' : $t; }, 10, 2);
 add_filter('woocommerce_email_heading_cancelled_order', function () { return 'Pesanan dibatalkan'; });
 foreach (['cancelled_order', 'customer_cancelled_order'] as $ak_id) add_filter('woocommerce_email_additional_content_' . $ak_id, function () { return ''; });
+
+add_filter('woocommerce_email_subject_customer_refunded_order', function ($t, $o = null) { return $o ? '[' . get_bloginfo('name') . '] Dana pesanan #' . $o->get_order_number() . ' dikembalikan' : $t; }, 10, 2);
+add_filter('woocommerce_email_heading_customer_refunded_order', function () { return 'Dana dikembalikan'; });
+add_filter('woocommerce_email_additional_content_customer_refunded_order', function () { return ''; });
