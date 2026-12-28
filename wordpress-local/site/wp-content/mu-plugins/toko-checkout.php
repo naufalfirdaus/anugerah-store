@@ -102,7 +102,7 @@ add_filter('gettext_with_context', function ($t, $text, $ctx) {
 // ---- Sisa teks yang tidak lewat gettext biasa ----
 add_filter('woocommerce_shipping_package_name', function () { return 'Pengiriman'; }, 20);
 add_filter('wp_date', function ($d) {
-    static $m = ['January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret', 'May' => 'Mei', 'June' => 'Juni', 'July' => 'Juli', 'August' => 'Agustus', 'October' => 'Oktober', 'December' => 'Desember',
+    static $m = ['January' => 'Januari', 'February' => 'Februari', 'March' => 'Maret', 'May' => 'Mei', 'June' => 'Juni', 'July' => 'Juli', 'August' => 'Agustus', 'October' => 'Oktober', 'December' => 'Desember', 'Aug' => 'Agu', 'Oct' => 'Okt', 'Dec' => 'Des',
                  'Monday' => 'Senin', 'Tuesday' => 'Selasa', 'Wednesday' => 'Rabu', 'Thursday' => 'Kamis', 'Friday' => 'Jumat', 'Saturday' => 'Sabtu', 'Sunday' => 'Minggu'];
     return strtr($d, $m);
 }, 10);

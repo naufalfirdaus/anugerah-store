@@ -58,6 +58,15 @@ Pesanan di atas Rp300.000 tetap gratis ongkir dengan ekspedisi pilihan pelanggan
 - Pelanggan mengunggah bukti di `/bayar/`, admin memverifikasi di `/pengelola/` (Pesanan berjalan). Nomor WhatsApp admin juga diatur di sana.
 - Bukti transfer disimpan di `wp-content/bukti-transfer/` (diabaikan git, tidak bisa dibuka lewat alamat web).
 
+## Dashboard dan pengiriman
+- `/pengelola/` berisi menu Ringkasan (grafik penjualan), Pesanan, dan Produk, untuk pengelola dan admin.
+- Akun staf melihat toko tanpa keranjang dan tombol beli.
+- Tahap pesanan: dibayar, dikemas, dikirim (dengan nomor resi), sampai. Diperbarui manual; tidak tersambung ke sistem ekspedisi.
+- Uji dengan login otomatis (`./start.sh`) masuk sebagai admin, jadi keranjang tidak tampil. Pakai `TANPA_LOGIN=1 ./start.sh` untuk mencoba sebagai pelanggan.
+
+## Analytics
+wp-admin > Analytics diisi langsung setiap pesanan berubah, dan hanya menghitung pesanan yang sudah dibayar.
+
 ## Catatan
 Renungan Harian mengambil teks ayat dari AYT (Alkitab Yang Terbuka, Yayasan Lembaga SABDA) lewat https://api.ayt.co.
 Situs hanya menyimpan daftar referensi (`AYAT_HARIAN` di `build.py`); tidak ada teks buatan sendiri.

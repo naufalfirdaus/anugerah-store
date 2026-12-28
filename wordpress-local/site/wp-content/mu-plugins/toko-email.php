@@ -108,3 +108,15 @@ foreach ([
     'customer_completed_order'  => 'Terima kasih sudah berbelanja. Tuhan memberkati.',
     'customer_new_account'      => 'Sampai jumpa di toko kami.',
 ] as $ak_id => $ak_teks) add_filter('woocommerce_email_additional_content_' . $ak_id, function ($t, $obj = null, $email = null) use ($ak_teks) { return $email ? $email->format_string($ak_teks) : $t; }, 10, 3);
+
+/* ---------- Email ke pelanggan hanya memuat alamat pengiriman (email admin tetap lengkap) ---------- */
+add_action('woocommerce_email', function ($mailer) {
+    remove_action('woocommerce_email_customer_details', [$mailer, 'email_addresses'], 20);
+    add_action('woocommerce_email_customer_details', function ($order, $ke_admin = false, $teks_polos = false) use ($mailer) {
+        if ($ke_admin) { $mailer->email_addresses($order, $ke_admin, $teks_polos); return; }
+        $alamat = $order->get_formatted_shipping_address() ?: $order->get_formatted_billing_address();
+        $telp = $order->get_shipping_phone() ?: $order->get_billing_phone();
+        if ($teks_polos) { echo "\nAlamat pengiriman\n" . wp_strip_all_tags(str_replace('<br/>', "\n", $alamat)) . ($telp ? "\n" . $telp : '') . "\n"; return; }
+        echo '<h2>Alamat pengiriman</h2><address style="padding:12px;border:1px solid #e5e5e5;font-style:normal;margin-bottom:40px">' . wp_kses_post($alamat) . ($telp ? '<br/>' . esc_html($telp) : '') . '</address>';
+    }, 20, 3);
+});

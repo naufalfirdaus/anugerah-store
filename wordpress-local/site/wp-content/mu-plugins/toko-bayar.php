@@ -112,8 +112,8 @@ add_action('admin_post_ak_pesanan_aksi', function () {
         wp_mail($o->get_billing_email(), '[' . get_bloginfo('name') . '] Bukti transfer pesanan #' . $id . ' belum bisa kami terima',
             "Halo {$o->get_billing_first_name()},\n\nBukti transfer Anda belum cocok dengan mutasi rekening kami. Silakan kirim ulang dalam " . AK_BATAS_JAM . " jam:\n" . ak_bayar_url($o));
         $pesan = 'Bukti ditolak. Pelanggan diminta mengirim ulang.'; $jenis = 'ok';
-    } elseif ($aksi === 'selesai' && $s === 'processing') {
-        $o->update_status('completed'); $pesan = 'Pesanan #' . $id . ' ditandai selesai.'; $jenis = 'ok';
+    } elseif (in_array($aksi, ['kemas', 'kirim', 'sampai'], true)) {
+        [$jenis, $pesan] = ak_kirim_aksi($o, $aksi, sanitize_text_field(wp_unslash($_POST['resi'] ?? '')));
     } elseif ($aksi === 'batal' && in_array($s, ['on-hold', 'pending'], true)) {
         $o->update_status('cancelled', 'Dibatalkan pengelola.'); $pesan = 'Pesanan #' . $id . ' dibatalkan dan stok dikembalikan.'; $jenis = 'ok';
     }
@@ -135,23 +135,33 @@ add_filter('ak_panel_pesanan', function () {
     $post = esc_url(admin_url('admin-post.php'));
     $sorot = (int) ($_GET['pesanan'] ?? 0);   // phpcs:ignore WordPress.Security.NonceVerification
     $baris = '';
-    foreach (wc_get_orders(['status' => ['on-hold', 'pending', 'processing'], 'limit' => 50, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o) {
+    foreach (wc_get_orders(['status' => ['on-hold', 'pending', 'processing'], 'limit' => -1, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o) {
         $id = $o->get_id(); $s = $o->get_status(); $bukti = $o->get_meta('_ak_bukti'); $batas = (int) $o->get_meta('_ak_batas');
-        if ($s === 'processing') { $label = 'Dibayar, siapkan kiriman'; $kls = 'ok'; }
+        if ($s === 'processing') { $label = ak_kirim_label($o); $kls = 'ok'; }
         elseif ($bukti) { $label = 'Cek bukti'; $kls = 'tipis'; }
         else { $label = 'Belum bayar' . ($batas ? ', batas ' . wp_date('j M H:i', $batas) : ''); $kls = 'tanpa'; }
         $isi = []; foreach ($o->get_items() as $it) $isi[] = $it->get_name() . ' x' . $it->get_quantity();
-        $tombol = function ($aksi, $teks) use ($id, $post) {
-            return '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="ak_pesanan_aksi"><input type="hidden" name="pesanan" value="' . $id . '"><input type="hidden" name="aksi" value="' . $aksi . '">' . wp_nonce_field('ak_aksi_' . $id, 'ak_nonce', true, false) . '<button type="submit" class="ak-pesanan__btn ak-pesanan__btn--' . $aksi . '">' . $teks . '</button></form>';
+        $tombol = function ($aksi, $teks, $isian = '') use ($id, $post) {
+            return '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="ak_pesanan_aksi"><input type="hidden" name="pesanan" value="' . $id . '"><input type="hidden" name="aksi" value="' . $aksi . '">' . wp_nonce_field('ak_aksi_' . $id, 'ak_nonce', true, false) . $isian . '<button type="submit" class="ak-pesanan__btn ak-pesanan__btn--' . $aksi . '">' . $teks . '</button></form>';
         };
         $aksi = '';
         if ($bukti) $aksi .= '<a class="ak-panel__ubah" target="_blank" href="' . esc_url(add_query_arg(['action' => 'ak_bukti_lihat', 'pesanan' => $id], admin_url('admin-post.php'))) . '">Lihat bukti</a>';
-        if ($s === 'processing') $aksi .= $tombol('selesai', 'Tandai selesai');
+        if ($s === 'processing') {
+            $k = ak_kirim($o);
+            if ($k['tahap'] === '') $aksi .= $tombol('kemas', 'Mulai kemas');
+            elseif ($k['tahap'] === 'dikemas') $aksi .= $tombol('kirim', 'Kirim', '<input type="text" name="resi" required minlength="6" maxlength="40" placeholder="Nomor resi" aria-label="Nomor resi pesanan ' . $id . '">');
+            else $aksi .= '<small>Resi ' . esc_html($k['resi']) . '</small>' . $tombol('sampai', 'Sudah sampai');
+        }
         else $aksi .= $tombol('terima', 'Terima bayar') . ($bukti ? $tombol('tolak', 'Tolak bukti') : '') . $tombol('batal', 'Batalkan');
-        $baris .= '<tr' . ($sorot === $id ? ' class="is-sorot"' : '') . '><td><strong>#' . $id . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</strong><small>' . esc_html(implode(', ', $isi)) . '</small></td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td><span class="ak-stok ak-stok--' . $kls . '">' . esc_html($label) . '</span></td><td><div class="ak-pesanan__aksi">' . $aksi . '</div></td></tr>';
+        $baris .= '<tr' . ($sorot === $id ? ' class="is-sorot"' : '') . '><td><strong>#' . $id . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</strong><small>' . esc_html(implode(', ', $isi)) . '</small><small>' . esc_html($o->get_shipping_method() . ' ke ' . ($o->get_shipping_city() ?: $o->get_billing_city())) . '</small></td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td><span class="ak-stok ak-stok--' . $kls . '">' . esc_html($label) . '</span></td><td><div class="ak-pesanan__aksi">' . $aksi . '</div></td></tr>';
     }
+    $riwayat = '';
+    foreach (wc_get_orders(['status' => ['completed', 'cancelled'], 'limit' => -1, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o)
+        $riwayat .= '<tr><td>#' . $o->get_id() . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td>' . esc_html(ak_kirim_label($o)) . '</td></tr>';
+    if ($riwayat) $riwayat = '<details class="ak-riwayat"><summary>Riwayat: selesai dan dibatalkan</summary><div data-hal="riwayat" data-satuan="pesanan"><div class="ak-panel__tabel"><table><tbody>' . $riwayat . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div></div></details>';
     return '<section id="pesanan" class="ak-panel__kartu"><h3>Pesanan berjalan</h3><p class="ak-panel__bantu">Cocokkan bukti dengan mutasi rekening sebelum menekan <b>Terima bayar</b>. Pesanan tanpa bukti batal otomatis setelah ' . AK_BATAS_JAM . ' jam.</p>'
-        . ($baris ? '<div class="ak-panel__tabel"><table><thead><tr><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' . $baris . '</tbody></table></div>' : '<p>Belum ada pesanan berjalan.</p>')
+        . ($baris ? '<div data-hal="pesanan" data-satuan="pesanan"><div class="ak-panel__tabel"><table><thead><tr><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' . $baris . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div></div>' : '<p>Belum ada pesanan berjalan.</p>')
+        . $riwayat
         . '<form method="post" action="' . $post . '" class="ak-pesanan__wa"><input type="hidden" name="action" value="ak_wa_simpan">' . wp_nonce_field('ak_wa', 'ak_nonce', true, false)
         . '<label for="ak_wa_no">Nomor WhatsApp admin</label><input id="ak_wa_no" name="wa" type="tel" required value="' . esc_attr(ak_wa_admin()) . '"><button type="submit" class="ak-panel__ubah">Simpan nomor</button></form></section>';
 });
@@ -165,7 +175,7 @@ add_shortcode('ak_bayar', function () {
     $s = $o->get_status(); $bukti = $o->get_meta('_ak_bukti'); $batas = (int) $o->get_meta('_ak_batas'); $no = $o->get_order_number();
     $tahap = in_array($s, ['processing', 'completed'], true) ? 3 : ($bukti ? 2 : 1);
     $h = '<div class="ak-bayar">';
-    if (!in_array($s, ['cancelled', 'failed', 'refunded'], true)) {
+    if ($tahap < 3 && !in_array($s, ['cancelled', 'failed', 'refunded'], true)) {
         $h .= '<ol class="ak-bayar__tahap">';
         foreach (['Transfer', 'Verifikasi', 'Pembayaran diterima'] as $i => $t) $h .= '<li class="' . ($i + 1 < $tahap || $tahap === 3 ? 'is-lewat' : ($i + 1 === $tahap ? 'is-kini' : '')) . '">' . $t . '</li>';
         $h .= '</ol>';
@@ -182,7 +192,9 @@ add_shortcode('ak_bayar', function () {
         return $h . '<h2>Pesanan #' . esc_html($no) . ' dibatalkan</h2><p>Pembayaran tidak diterima dalam batas waktu, atau pesanan dibatalkan. Jangan transfer untuk pesanan ini. Bila sudah terlanjur, hubungi kami lewat WhatsApp.</p><a class="ak-daftar__btn" href="' . esc_url(wc_get_page_permalink('shop')) . '">Belanja lagi</a></div>';
     }
     if ($tahap === 3) {
-        return $h . '<h2>Pembayaran diterima</h2><p>' . ($s === 'completed' ? 'Pesanan Anda sudah selesai. Terima kasih.' : 'Terima kasih. Pesanan Anda sedang kami siapkan untuk dikirim.') . '</p>' . $ringkas . '<a class="ak-daftar__btn" href="' . esc_url(wc_get_page_permalink('shop')) . '">Belanja lagi</a></div>';
+        return $h . '<p>Pesanan #' . esc_html($no) . ($s === 'completed' ? ' sudah selesai. Terima kasih.' : ' sedang kami urus. Ikuti perjalanannya di bawah ini.') . '</p>' . ak_timeline($o) . $ringkas . ($o->get_customer_id() && $o->get_customer_id() === get_current_user_id()
+            ? '<a class="ak-daftar__btn" href="' . esc_url($o->get_view_order_url()) . '">Lihat detail pesanan</a>'
+            : '<a class="ak-daftar__btn" href="' . esc_url(wc_get_page_permalink('shop')) . '">Belanja lagi</a>') . '</div>';
     }
 
     $form = '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" enctype="multipart/form-data" class="ak-bayar__form"><input type="hidden" name="action" value="ak_bukti"><input type="hidden" name="pesanan" value="' . $o->get_id() . '"><input type="hidden" name="kunci" value="' . esc_attr($o->get_order_key()) . '">' . wp_nonce_field('ak_bukti_' . $o->get_id(), 'ak_nonce', true, false)
@@ -205,6 +217,7 @@ add_shortcode('ak_bayar', function () {
 /* ---------- Tautan ke halaman pembayaran dari akun dan email ---------- */
 add_filter('woocommerce_my_account_my_orders_actions', function ($a, $o) {
     if (in_array($o->get_status(), ['on-hold', 'pending'], true)) { unset($a['pay'], $a['cancel']); $a['ak_bayar'] = ['url' => ak_bayar_url($o), 'name' => $o->get_meta('_ak_bukti') ? 'Status bayar' : 'Bayar']; }
+    if (in_array($o->get_status(), ['processing', 'completed'], true)) $a['ak_lacak'] = ['url' => ak_bayar_url($o), 'name' => 'Lacak'];
     return $a;
 }, 20, 2);
 add_action('woocommerce_order_details_before_order_table', function ($o) {

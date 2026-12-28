@@ -38,7 +38,6 @@ add_filter('wp_nav_menu_items', function ($items, $args) {
     $id = (int) get_option('ak_menu_akun_id');
     if (!$id || !is_user_logged_in() || (int) ($args->menu->term_id ?? $args->menu) !== $id) return $items;
     $tambah = '';
-    if (current_user_can(AK_CAP)) $tambah .= '<li class="menu-item"><a href="' . esc_url(ak_panel_url()) . '" class="ct-menu-link">Panel pengelola</a></li>';
     if (current_user_can('manage_options')) $tambah .= '<li class="menu-item"><a href="' . esc_url(admin_url()) . '" class="ct-menu-link">Admin sistem (WordPress)</a></li>';
     return $items . $tambah;
 }, 10, 2);
@@ -277,8 +276,10 @@ add_shortcode('ak_panel_pengelola', function () {
         $kartu_ubah = '<div class="ak-panel__notif ak-panel__notif--galat">Produk yang ingin diubah tidak ditemukan.</div>';
     }
 
-    return '<div class="ak-panel"><div class="ak-panel__kepala"><div><h2>Panel Pengelola</h2><p>Halo, <strong>' . esc_html($u->display_name) . '</strong>. Kelola stok dan produk tanpa masuk ke dashboard WordPress.</p></div>'
-        . '<div class="ak-panel__ringkas"><span><b>' . $total . '</b> produk</span><span class="is-tipis"><b>' . $tipis . '</b> menipis</span><span class="is-habis"><b>' . $habis . '</b> habis</span></div></div>' . $notif . $kartu_ubah . apply_filters('ak_panel_pesanan', '')
+    return '<div class="ak-panel"><div class="ak-panel__kepala"><div><h2>Dashboard Toko</h2><p>Halo, <strong>' . esc_html($u->display_name) . '</strong>. Pantau penjualan, urus pesanan, dan kelola produk.</p></div></div>' . $notif . ak_tab_nav()
+        . '<div class="ak-tab" data-tab="ringkasan">' . apply_filters('ak_panel_ringkasan', '') . '</div>'
+        . '<div class="ak-tab" data-tab="pesanan">' . apply_filters('ak_panel_pesanan', '') . '</div>'
+        . '<div class="ak-tab" data-tab="produk"><div class="ak-panel__ringkas"><span><b>' . $total . '</b> produk</span><span class="is-tipis"><b>' . $tipis . '</b> menipis</span><span class="is-habis"><b>' . $habis . '</b> habis</span></div>' . $kartu_ubah
         . '<section id="tambah-produk" class="ak-panel__kartu ak-panel__kartu--tambah"><h3>Tambah produk baru</h3>'
         . '<form method="post" action="' . esc_url($kunci) . '" enctype="multipart/form-data" class="ak-panel__form"><input type="hidden" name="action" value="ak_produk_tambah">' . $n2
         . '<p class="lebar"><label for="pr_nama">Nama produk <abbr>*</abbr></label><input id="pr_nama" name="nama" type="text" maxlength="120" required></p>'
@@ -291,34 +292,38 @@ add_shortcode('ak_panel_pengelola', function () {
         . '<p><label for="pr_foto">Foto produk (JPG/PNG/WebP, maks 3 MB)</label><input id="pr_foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp"></p>'
         . '<p class="lebar"><label for="pr_desk">Deskripsi singkat</label><textarea id="pr_desk" name="deskripsi" rows="3" maxlength="600"></textarea></p>'
         . '<p class="lebar ak-panel__aksi"><button type="submit" class="ak-daftar__btn">Tambah produk</button> <button type="button" class="ak-panel__batal ak-panel__tutup">Batal</button></p></form></section>'
-        . '<section id="stok" class="ak-panel__kartu"><div class="ak-panel__judul"><h3>Daftar produk</h3><button type="button" class="ak-panel__baru" aria-controls="tambah-produk" aria-expanded="true">+ Tambah produk</button></div><p class="ak-panel__bantu">Klik <b>Ubah</b> untuk mengganti stok, harga, atau data produk lainnya.</p>'
+        . '<section id="stok" class="ak-panel__kartu" data-hal="produk" data-satuan="produk"><div class="ak-panel__judul"><h3>Daftar produk</h3><button type="button" class="ak-panel__baru" aria-controls="tambah-produk" aria-expanded="true">+ Tambah produk</button></div><p class="ak-panel__bantu">Klik <b>Ubah</b> untuk mengganti stok, harga, atau data produk lainnya.</p>'
         . '<input type="search" class="ak-panel__cari" placeholder="Cari produk, SKU, atau kategori..." aria-label="Cari produk">'
         . '<div class="ak-panel__tabel"><table><thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead><tbody>' . $baris . '</tbody></table></div>'
         . '<p class="ak-panel__kosong" hidden>Tidak ada produk yang cocok.</p>'
         . '<div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar produk"></nav></div></section>'
-        . '</div>'
+        . '</div></div>' . ak_tab_js()
         . '<script>(function(){
-var cari=document.querySelector(".ak-panel__cari"),nav=document.querySelector(".ak-panel__hal nav");
-if(!cari||!nav)return;
-var PER=10,semua=Array.prototype.slice.call(document.querySelectorAll(".ak-panel__tabel tbody tr"));
-var info=document.querySelector(".ak-panel__info"),kosong=document.querySelector(".ak-panel__kosong");
-var hal=parseInt(sessionStorage.getItem("akHal"),10)||1;
-cari.value=sessionStorage.getItem("akCari")||"";
+// setiap bagian ber-data-hal punya pagination sendiri, 10 baris per halaman
+document.querySelectorAll("[data-hal]").forEach(function(w){
+var PER=10,kunci=w.dataset.hal,satuan=w.dataset.satuan||"baris";
+var semua=Array.prototype.slice.call(w.querySelectorAll("tbody tr")),nav=w.querySelector(".ak-panel__hal nav");
+if(!nav)return;
+var info=w.querySelector(".ak-panel__info"),kosong=w.querySelector(".ak-panel__kosong"),cari=w.querySelector(".ak-panel__cari");
+var hal=parseInt(sessionStorage.getItem("akHal_"+kunci),10)||1;
+if(cari)cari.value=sessionStorage.getItem("akCari_"+kunci)||"";
+for(var i=0;i<semua.length;i++)if(semua[i].classList.contains("is-sorot"))hal=Math.floor(i/PER)+1;
 function tombol(teks,ke,mati,aktif){var b=document.createElement("button");b.type="button";b.textContent=teks;b.disabled=mati;if(aktif){b.className="is-aktif";b.setAttribute("aria-current","page");}b.addEventListener("click",function(){hal=ke;gambar();});nav.appendChild(b);}
 function gambar(){
-var q=cari.value.toLowerCase().trim();
+var q=cari?cari.value.toLowerCase().trim():"";
 var cocok=semua.filter(function(r){return !q||r.dataset.cari.indexOf(q)>-1;});
 var jml=Math.max(1,Math.ceil(cocok.length/PER));hal=Math.min(Math.max(1,hal),jml);
 var awal=(hal-1)*PER,tampil=cocok.slice(awal,awal+PER);
 semua.forEach(function(r){r.style.display=tampil.indexOf(r)>-1?"":"none";});
-info.textContent=cocok.length?"Menampilkan "+(awal+1)+" sampai "+(awal+tampil.length)+" dari "+cocok.length+" produk":"";
-kosong.hidden=cocok.length>0;
+if(info)info.textContent=cocok.length?"Menampilkan "+(awal+1)+" sampai "+(awal+tampil.length)+" dari "+cocok.length+" "+satuan:"";
+if(kosong)kosong.hidden=cocok.length>0;
 nav.textContent="";
 if(jml>1){tombol("Sebelumnya",hal-1,hal===1,false);for(var n=1;n<=jml;n++)tombol(String(n),n,false,n===hal);tombol("Berikutnya",hal+1,hal===jml,false);}
-sessionStorage.setItem("akHal",hal);sessionStorage.setItem("akCari",cari.value);
+sessionStorage.setItem("akHal_"+kunci,hal);if(cari)sessionStorage.setItem("akCari_"+kunci,cari.value);
 }
-cari.addEventListener("input",function(){hal=1;gambar();});
+if(cari)cari.addEventListener("input",function(){hal=1;gambar();});
 gambar();
+});
 })();</script>'
         . '<script>(function(){
 var s=document.getElementById("tambah-produk"),b=document.querySelector(".ak-panel__baru");
