@@ -152,7 +152,8 @@ cek('potongan ongkir dibatasi (Papua tetap bayar)', ongkir == kg_tarif - 30000, 
 print('== Pengaturan tidak ditimpa')
 sa, _ = masuk('sysadmin')
 f = re.search(r'<section id="pengaturan".*?</form>', minta(sa, '/pengelola/')[1], re.S).group(0)
-d = isian(f); d.update({'action': 'ak_setelan', 'wa': '081299990000', 'subsidi': '25000', 'bank': 'Bank Uji', 'rekening': '1234567890', 'atas_nama': 'Pemilik Uji'})
+d = isian(f); d.update({'action': 'ak_setelan', 'wa': '081299990000', 'subsidi': '25000', 'bank': 'Bank Uji', 'rekening': '1234567890', 'atas_nama': 'Pemilik Uji',
+          'grosir': '12:5,50:10', 'kado': '1', 'kado_biaya': '5000', 'hari_selesai': '7', 'hari_retur': '2'})
 kirim(sa, '/wp-admin/admin-post.php', d)
 db("update wp_posts set post_content=post_content || '<!-- ubahan-pemilik -->' where post_name='faq' and post_type='page'")
 nyalakan()
@@ -160,6 +161,94 @@ cek('rekening bertahan setelah restart', '1234567890' in (opsi('woocommerce_bacs
 cek('nomor WA bertahan', opsi('ak_wa') == '6281299990000', opsi('ak_wa'))
 cek('isi halaman bertahan', 'ubahan-pemilik' in nilai("select post_content from wp_posts where post_name='faq' and post_type='page'"))
 cek('pesanan bertahan', status(o1) == 'wc-refunded')
+
+print('== Operasional')
+def berkala():   # dua kali: proses lain bisa lebih dulu mengambil giliran tugas berkala
+    for _ in range(2):
+        db("delete from wp_options where option_name like '%transient%ak_cek_batas%'"); minta(klien(), '/shop/'); time.sleep(3)
+def opsi_set(n, v):
+    if opsi(n) is None: db("insert into wp_options(option_name,option_value,autoload) values(?,?,'yes')", n, v)
+    else: db('update wp_options set option_value=? where option_name=?', v, n)
+def kotak(): return open(WPC + '/EMAIL-LOKAL-kotak.php', errors='replace').read() if os.path.exists(WPC + '/EMAIL-LOKAL-kotak.php') else ''
+db("delete from wp_options where option_name like '%transient%ak_b_%'")   # kosongkan pembatas
+adm, _ = masuk('pengelola'); sa, _ = masuk('sysadmin')
+panel = minta(adm, '/pengelola/')[1]
+for nama, tanda in [('saringan pesanan', 'ak-saring__status'), ('riwayat stok', 'id="riwayat-stok"'), ('menu konten', 'data-ke="konten"'), ('statistik', 'Dilihat dibanding terjual')]:
+    cek('dashboard memuat ' + nama, tanda in panel)
+cek('tanpa galat PHP di dashboard', not re.search(r'Fatal error|<b>Warning</b>', panel))
+cek('staf tersembunyi untuk pengelola', 'id="staf"' not in panel)
+log_stok = db('select sebab from wp_ak_stok_log')
+cek('riwayat stok terisi dari pesanan', any('Pesanan #' in r[0] for r in log_stok), log_stok[:3])
+f = re.search(r'<section id="staf".*?</section>', minta(sa, '/pengelola/')[1], re.S).group(0)
+d = isian(re.findall(r'<form method="post".*?</form>', f, re.S)[-1]); d.update({'action': 'ak_staf', 'nama': 'Staf Baru', 'email': 'staf.baru@example.test'})
+kirim(sa, '/wp-admin/admin-post.php', d)
+cek('staf baru ditambahkan', nilai("select ID from wp_users where user_email='staf.baru@example.test'") and 'Akun pengelola toko Anda' in kotak())
+
+print('== Layanan pembeli')
+for sku in ('PRH-001', 'ALK-002'): set_meta(produk(sku), '_stock', '300'); set_meta(produk(sku), '_stock_status', 'instock')
+c = klien(); o6, g = pesan(c, 'PRH-001', 1, 'c@example.test'); set_meta(o6, '_ak_batas', str(int(time.time()) + 3600)); berkala()
+cek('pengingat bayar dikirim', meta(o6, '_ak_diingatkan') and f'Pesanan #{o6} menunggu' in kotak())
+url6 = f"/bayar/?pesanan={o6}&kunci={meta(o6, '_order_key')}"
+t = minta(c, url6)[1]; f = [x for x in re.findall(r'<form method="post".*?</form>', t, re.S) if 'ak_batal_saya' in x]
+cek('ada tombol batal untuk pembeli', f)
+kirim(c, '/wp-admin/admin-post.php', {**isian(f[0]), 'action': 'ak_batal_saya'}); cek('pembeli membatalkan sendiri', status(o6) == 'wc-cancelled', status(o6))
+
+d_ = klien(); minta(d_, f"/cart/?add-to-cart={produk('PRH-001')}&quantity=12")
+harga = float(meta(produk('PRH-001'), '_price')); t = minta(d_, '/cart/')[1]
+cek('harga grosir 12 barang', format(round(harga * .95) * 12, ',').replace(',', '.') in t and 'Harga grosir' in t)
+minta(d_, '/checkout/'); db("delete from wp_options where option_name like '%transient%ak_b_%'")
+e = klien(); minta(e, f"/cart/?add-to-cart={produk('PRH-001')}&quantity=1"); t = minta(e, '/checkout/')[1]
+cek('pilihan bungkus kado tampil', 'name="ak_kado"' in t, re.sub(r'\s+', ' ', re.sub('<[^>]+>', ' ', t[t.find('<main'):]))[:300])
+n = re.search(r'name="woocommerce-process-checkout-nonce" value="(\w+)"', t).group(1)
+r = kirim(e, '/?wc-ajax=checkout', {'billing_first_name': 'Kado', 'billing_country': 'ID', 'billing_address_1': 'Jl. Kado', 'billing_city': 'Kota', 'billing_state': 'JK', 'billing_email': 'kado@example.test', 'billing_phone': '08129999111',
+    'payment_method': 'bacs', 'woocommerce-process-checkout-nonce': n, 'shipping_method[0]': re.search(r'value="(ak_ekspedisi:\d+:jne)"', t).group(1) if 'ak_ekspedisi' in t else 'ak_ekspedisi:%s:jne' % nilai("select instance_id from wp_woocommerce_shipping_zone_methods where method_id='ak_ekspedisi'"),
+    'ak_kado': '1', 'ak_kartu': 'Selamat ulang tahun'})[1]
+o7 = int(re.search(r'pesanan=(\d+)', json.loads(r[r.index('{'):])['redirect']).group(1))
+cek('biaya kado dan kartu tersimpan', 'Selamat ulang tahun' in (meta(o7, '_ak_kado') or '') and nilai("select count(*) from wp_woocommerce_order_items where order_id=? and order_item_type='fee'", o7) == 1)
+
+# pengiriman, selesai otomatis, retur
+kunci7 = meta(o7, '_order_key'); aksi(adm, o7, 'terima'); aksi(adm, o7, 'kemas'); aksi(adm, o7, 'kirim', {'resi': 'RESI1234567'})
+opsi_set('ak_hari_selesai', '1')
+k = meta(o7, '_ak_kirim'); set_meta(o7, '_ak_kirim', re.sub(r's:7:"dikirim";i:\d+', 's:7:"dikirim";i:%d' % (time.time() - 3 * 86400), k)); berkala()
+cek('selesai otomatis setelah lewat batas hari', status(o7) == 'wc-completed', (status(o7), opsi('ak_hari_selesai'), meta(o7, '_ak_kirim'), meta(o7, '_ak_retur'), [l for l in open(WPC + '/debug.log', errors='replace').read().splitlines() if 'Fatal' in l][-2:] if os.path.exists(WPC + '/debug.log') else 'tanpa log'))
+url7 = f'/bayar/?pesanan={o7}&kunci={kunci7}'; t = minta(e, url7)[1]
+f = [x for x in re.findall(r'<form method="post".*?</form>', t, re.S) if 'ak_retur' in x]
+cek('form retur tersedia', f)
+b_ = 'xx-batas'; body = b''
+for kk, v in {**isian(f[0]), 'action': 'ak_retur', 'alasan': 'Barang datang dalam keadaan rusak'}.items(): body += f'--{b_}\r\nContent-Disposition: form-data; name="{kk}"\r\n\r\n{v}\r\n'.encode()
+body += f'--{b_}\r\nContent-Disposition: form-data; name="foto"; filename="r.png"\r\nContent-Type: image/png\r\n\r\n'.encode() + png(200, 200) + f'\r\n--{b_}--\r\n'.encode()
+minta(e, '/wp-admin/admin-post.php', body, {'Content-Type': 'multipart/form-data; boundary=' + b_})
+cek('retur tercatat', 'diajukan' in (meta(o7, '_ak_retur') or ''))
+p_ = minta(adm, '/pengelola/')[1]; f = [x for x in re.findall(r'<form method="post".*?</form>', p_, re.S) if 'ak_retur_putus' in x]
+cek('retur muncul di dashboard', f)
+kirim(adm, '/wp-admin/admin-post.php', {**isian(f[0]), 'putus': 'setuju', 'catatan': 'ok'}); cek('retur disetujui', 'disetujui' in meta(o7, '_ak_retur'))
+minta(e, '/wp-admin/admin-post.php', b'action=ak_retur_putus&putus=tolak&pesanan=%d' % o7)
+cek('pembeli tidak bisa memutus retur', 'disetujui' in meta(o7, '_ak_retur'))
+
+# kabar stok
+h = produk('ALK-002'); set_meta(h, '_stock', '0'); set_meta(h, '_stock_status', 'outofstock'); db('delete from wp_wc_product_meta_lookup where product_id=?', h)
+link = minta(klien(), f'/?p={h}&post_type=product'); t = link[1]
+cek('form kabari saat stok habis', 'name="action" value="ak_kabari"' in t)
+kirim(klien(), '/wp-admin/admin-post.php', {'action': 'ak_kabari', 'produk': h, 'email': 'tunggu@example.test'})
+cek('permintaan kabar tersimpan', 'tunggu@example.test' in (meta(h, '_ak_kabari') or ''))
+ed = minta(adm, f'/pengelola/?ubah={h}')[1]; f = [x for x in re.findall(r'<form method="post".*?</form>', ed, re.S) if 'ak_produk_ubah' in x][0]
+kat = re.search(r'<select id="ub_kat".*?<option value="(\d+)" selected', f, re.S).group(1)
+d = isian(f); d.update({'action': 'ak_produk_ubah', 'id': h, 'nama': 'Alkitab Uji', 'sku': 'ALK-002', 'harga': '225000', 'diskon': '', 'stok': '9', 'status': 'publish', 'kategori': kat, 'deskripsi': 'x', 'berat': '500', 'panjang': '10', 'lebar': '10', 'tinggi': '5'})
+kirim(adm, '/wp-admin/admin-post.php', d)
+cek('email kabar stok dikirim', 'tersedia lagi' in kotak())
+
+print('== Konten dan statistik')
+p_ = minta(adm, '/pengelola/')[1]
+fs = [x for x in re.findall(r'<form method="post".*?</form>', p_, re.S) if 'value="ak_konten"' in x]
+d = isian(fs[0]); 
+for i, m in enumerate(re.findall(r'name="banner\[(\d)\]\[(\w+)\]" maxlength="200" value="([^"]*)"', fs[0])): d[f'banner[{m[0]}][{m[1]}]'] = html.unescape(m[2])
+d['banner[0][judul]'] = 'Judul Uji Banner'; kirim(adm, '/wp-admin/admin-post.php', d)
+t = minta(klien(), '/')[1]; cek('banner beranda berubah', 'Judul Uji Banner' in t)
+cek('diskon dihitung dari harga', '{diskon}' not in t and re.search(r'potongan harga hingga \d+%', t))
+d = isian(fs[1]); d.update({'tanggal': time.strftime('%Y-%m-%d'), 'judul': 'Renungan Uji', 'isi': 'Isi renungan uji.'}); kirim(adm, '/wp-admin/admin-post.php', d)
+cek('renungan milik toko tampil', 'Isi renungan uji.' in minta(klien(), '/renungan-harian/')[1] or 'Isi renungan uji.' in minta(klien(), '/')[1])
+minta(klien(), f"/?p={produk('PRH-001')}&post_type=product")
+cek('kunjungan produk tercatat', nilai('select sum(lihat) from wp_ak_statistik') >= 1)
 
 log = WPC + '/debug.log'
 n = open(log, errors='replace').read().count('WordPress database error') if os.path.exists(log) else 0

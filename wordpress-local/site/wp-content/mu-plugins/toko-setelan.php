@@ -21,6 +21,11 @@ add_action('admin_post_ak_setelan', function () {
     if (strpos($wa, '0') === 0) $wa = '62' . substr($wa, 1);
     if (preg_match('/^62\d{8,13}$/', $wa)) update_option('ak_wa', $wa); else $galat[] = 'Nomor WhatsApp tidak valid.';
     update_option('ak_subsidi_ongkir', min(1000000, (int) preg_replace('/\D/', '', (string) ($p['subsidi'] ?? '0'))));
+    update_option('ak_hari_selesai', min(60, max(1, (int) ($p['hari_selesai'] ?? 7))));
+    update_option('ak_hari_retur', min(30, max(1, (int) ($p['hari_retur'] ?? 2))));
+    update_option('ak_grosir', preg_replace('/[^\d:,]/', '', (string) ($p['grosir'] ?? '')));
+    update_option('ak_kado_aktif', empty($p['kado']) ? 'no' : 'yes');
+    update_option('ak_kado_biaya', (int) preg_replace('/\D/', '', (string) ($p['kado_biaya'] ?? '0')));
     if (class_exists('WC_Cache_Helper')) WC_Cache_Helper::get_transient_version('shipping', true);
     // rekening dan teks ayat: hanya admin (mengubah rekening berarti mengubah tujuan uang)
     if (current_user_can('manage_options')) {
@@ -44,6 +49,11 @@ add_filter('ak_panel_pengaturan', function () {
         . '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="ak-panel__form"><input type="hidden" name="action" value="ak_setelan">' . wp_nonce_field('ak_setelan', 'ak_nonce', true, false)
         . '<p><label for="s_wa">Nomor WhatsApp toko</label><input id="s_wa" name="wa" type="tel" required value="' . esc_attr(ak_wa_admin()) . '"></p>'
         . '<p><label for="s_sub">Potongan ongkir maksimal (Rp), belanja di atas Rp300.000</label><input id="s_sub" name="subsidi" type="text" inputmode="numeric" value="' . ak_subsidi() . '"></p>'
+        . '<p><label for="s_grosir">Harga grosir (jumlah:persen, pisahkan koma; kosong = tidak ada)</label><input id="s_grosir" name="grosir" type="text" value="' . esc_attr(get_option('ak_grosir', '12:5,50:10')) . '"></p>'
+        . '<p><label for="s_kado">Biaya bungkus kado (Rp, 0 = gratis)</label><input id="s_kado" name="kado_biaya" type="text" inputmode="numeric" value="' . ak_kado_biaya() . '"></p>'
+        . '<p><label for="s_selesai">Paket dianggap sampai setelah (hari sejak dikirim)</label><input id="s_selesai" name="hari_selesai" type="number" min="1" max="60" value="' . ak_hari_selesai() . '"></p>'
+        . '<p><label for="s_retur">Batas pengajuan retur (hari sejak sampai)</label><input id="s_retur" name="hari_retur" type="number" min="1" max="30" value="' . ak_hari_retur() . '"></p>'
+        . '<p class="lebar"><label class="ak-panel__cek"><input type="checkbox" name="kado" value="1"' . checked(ak_kado_aktif(), true, false) . '> Tawarkan bungkus kado dan kartu ucapan di checkout</label></p>'
         . '<p><label for="s_bank">Nama bank</label><input id="s_bank" name="bank" type="text" value="' . esc_attr($r['bank_name']) . '"' . $mati . '></p>'
         . '<p><label for="s_rek">Nomor rekening</label><input id="s_rek" name="rekening" type="text" inputmode="numeric" value="' . esc_attr($r['account_number']) . '"' . $mati . '></p>'
         . '<p><label for="s_an">Atas nama</label><input id="s_an" name="atas_nama" type="text" value="' . esc_attr($r['account_name']) . '"' . $mati . '></p>'

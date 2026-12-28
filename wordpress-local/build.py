@@ -333,19 +333,22 @@ function ak_renungan_item($offset = 0) {
     $i = ((int) floor(strtotime(wp_date('Y-m-d', $ts) . ' UTC') / 86400)) %% count($d);
     return [$d[$i], $ts];
 }
-function ak_renungan_blok($ref) {
+function ak_renungan_blok($ref, $ts = null) {
+    $ts = $ts ?: current_time('timestamp');
+    $milik = function_exists('ak_renungan_toko') ? ak_renungan_toko($ts) : null;
+    if ($milik) return ($milik['judul'] !== '' ? '<h4>' . esc_html($milik['judul']) . '</h4>' : '') . '<div class="ak-ren__isi">' . wpautop(esc_html($milik['isi'])) . '</div>';
     $teks = ak_ayt_teks($ref);
     if ($teks) {
         return '<blockquote class="ak-ren__teks">&ldquo;' . esc_html($teks) . '&rdquo;</blockquote>'
             . '<div class="ak-ren__sumber">' . esc_html($ref) . ' &middot; AYT &copy; YLSA (<a href="https://ayt.co" target="_blank" rel="noopener">ayt.co</a>)</div>';
     }
-    return '<p class="ak-ren__inti">Teks ayat belum dapat dimuat saat ini. Silakan baca ' . esc_html($ref) . ' di Alkitab Anda.</p>';
+    return '<p class="ak-ren__inti">Baca ' . esc_html($ref) . ' di Alkitab Anda.</p>' . (function_exists('ak_renungan_tanya') ? '<p class="ak-ren__inti"><em>' . esc_html(ak_renungan_tanya($ts)) . '</em></p>' : '');
 }
 add_shortcode('renungan_harian', function () {
     [$ref, $ts] = ak_renungan_item(0);
     return '<section class="ak-ren" aria-label="Renungan hari ini"><div class="ak-ren__tgl">Renungan hari ini &middot; ' . esc_html(ak_renungan_label($ts)) . '</div>'
         . '<h3 class="ak-ren__ref">' . esc_html($ref) . '</h3>'
-        . ak_renungan_blok($ref)
+        . ak_renungan_blok($ref, $ts)
         . '<div class="ak-ren__foot">Ayat berganti setiap hari. <a href="' . esc_url(home_url('/renungan-harian/')) . '">Lihat ayat sepekan</a></div></section>';
 });
 add_shortcode('renungan_pekan', function () {
@@ -356,7 +359,7 @@ add_shortcode('renungan_pekan', function () {
         $out .= '<article class="ak-ren-row"><div class="ak-ren-row__tgl">' . esc_html(ak_renungan_label($ts)) . '</div><div><h3>' . esc_html($ref) . '</h3>'
             . ($teks ? '<p>&ldquo;' . esc_html($teks) . '&rdquo;</p>' : '') . '</div></article>';
     }
-    return $out . '<p class="ak-ren__sumber">Teks Alkitab: AYT &copy; YLSA (<a href="https://ayt.co" target="_blank" rel="noopener">ayt.co</a>)</p></div>';
+    return $out . (get_option('ak_ayt_online', 'no') === 'yes' ? '<p class="ak-ren__sumber">Teks Alkitab: AYT &copy; YLSA (<a href="https://ayt.co" target="_blank" rel="noopener">ayt.co</a>)</p>' : '') . '</div>';
 });
 """ % rows
 open(os.path.join(mp, "renungan-harian.php"), "w", encoding="utf-8").write(ren)

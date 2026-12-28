@@ -49,7 +49,9 @@ function ak_kembalikan() {
     $sisih = (array) WC()->session->get('ak_sisih', []);
     if (!$sisih) return;
     WC()->session->set('ak_sisih', []);
+    $GLOBALS['ak_kembalikan'] = true;
     foreach ($sisih as $i) WC()->cart->add_to_cart($i['product_id'], $i['quantity'], $i['variation_id'], $i['variation']);
+    $GLOBALS['ak_kembalikan'] = false;
 }
 add_action('template_redirect', function () {
     if (!function_exists('is_checkout')) return;

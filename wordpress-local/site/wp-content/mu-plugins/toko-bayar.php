@@ -34,7 +34,7 @@ add_action('ak_cek_batas', 'ak_batalkan_kedaluwarsa');
 add_action('init', function () {
     if (!wp_next_scheduled('ak_cek_batas')) wp_schedule_event(time() + 60, 'hourly', 'ak_cek_batas');
     // cadangan bila penjadwal WordPress tidak jalan (mis. server lokal): dicek paling sering sekali semenit saat ada pengunjung
-    if (!get_transient('ak_cek_batas') && !wp_doing_ajax()) { set_transient('ak_cek_batas', 1, 60); ak_batalkan_kedaluwarsa(); }
+    if (!get_transient('ak_cek_batas') && !wp_doing_ajax()) { set_transient('ak_cek_batas', 1, 60); do_action('ak_cek_batas'); }
 }, 30);
 
 /* ---------- Berkas bukti: disimpan sebagai .php yang langsung exit, jadi tidak bisa dibuka lewat alamat web ---------- */
@@ -137,6 +137,16 @@ add_action('admin_post_ak_pesanan_aksi', function () {
     wp_safe_redirect(home_url('/pengelola/') . '#pesanan'); exit;
 });
 /* ---------- Bagian "Pesanan" di panel pengelola ---------- */
+function ak_data_pesanan($o) {
+    $isi = []; foreach ($o->get_items() as $it) $isi[] = $it->get_name();
+    $cari = '#' . $o->get_id() . ' ' . $o->get_formatted_billing_full_name() . ' ' . $o->get_billing_email() . ' ' . $o->get_billing_phone() . ' ' . $o->get_shipping_city() . ' ' . ak_kirim($o)['resi'] . ' ' . implode(' ', $isi);
+    return ' data-cari="' . esc_attr(mb_strtolower($cari)) . '" data-status="' . esc_attr(ak_kirim_label($o)) . '" data-tgl="' . esc_attr($o->get_date_created() ? wp_date('Y-m-d', $o->get_date_created()->getTimestamp()) : '') . '"';
+}
+function ak_saringan($n) {
+    return '<div class="ak-saring"><input type="search" class="ak-panel__cari" placeholder="Cari nama, nomor, telepon, resi, atau produk..." aria-label="Cari pesanan">'
+        . '<select class="ak-saring__status" aria-label="Status pesanan"><option value="">Semua status</option></select>'
+        . '<label>Dari <input type="date" class="ak-saring__dari"></label><label>Sampai <input type="date" class="ak-saring__ke"></label></div>';
+}
 function ak_tombol($id, $aksi, $teks, $isian = '', $tanya = '') {
     return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"' . ($tanya ? ' data-tanya="' . esc_attr($tanya) . '"' : '') . '><input type="hidden" name="action" value="ak_pesanan_aksi"><input type="hidden" name="pesanan" value="' . (int) $id . '"><input type="hidden" name="aksi" value="' . $aksi . '">' . wp_nonce_field('ak_aksi_' . $id, 'ak_nonce', true, false) . $isian . '<button type="submit" class="ak-pesanan__btn ak-pesanan__btn--' . $aksi . '">' . $teks . '</button></form>';
 }
@@ -164,14 +174,14 @@ add_filter('ak_panel_pesanan', function () {
             $aksi .= ak_tombol_refund($o);
         }
         else $aksi .= $tombol('terima', 'Terima bayar', '', 'Sudah cocok dengan mutasi rekening untuk pesanan #' . $id . ' sebesar ' . ak_uang($o->get_total()) . '?') . ($bukti ? $tombol('tolak', 'Tolak bukti', '', 'Tolak bukti pesanan #' . $id . '?') : '') . $tombol('batal', 'Batalkan', '', 'Batalkan pesanan #' . $id . '?');
-        $baris .= '<tr' . ($sorot === $id ? ' class="is-sorot"' : '') . '><td><strong>#' . $id . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</strong><small>' . esc_html(implode(', ', $isi)) . '</small><small>' . esc_html($o->get_shipping_method() . ' ke ' . ($o->get_shipping_city() ?: $o->get_billing_city())) . '</small></td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td><span class="ak-stok ak-stok--' . $kls . '">' . esc_html($label) . '</span></td><td><div class="ak-pesanan__aksi">' . $aksi . '</div></td></tr>';
+        $baris .= '<tr' . ($sorot === $id ? ' class="is-sorot"' : '') . ak_data_pesanan($o) . '><td><strong>#' . $id . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</strong><small>' . esc_html(implode(', ', $isi)) . '</small><small>' . esc_html($o->get_shipping_method() . ' ke ' . ($o->get_shipping_city() ?: $o->get_billing_city())) . '</small></td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td><span class="ak-stok ak-stok--' . $kls . '">' . esc_html($label) . '</span></td><td><div class="ak-pesanan__aksi">' . $aksi . '</div></td></tr>';
     }
     $riwayat = '';
-    foreach (wc_get_orders(['status' => ['completed', 'cancelled', 'refunded'], 'limit' => 100, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o)
-        $riwayat .= '<tr><td>#' . $o->get_id() . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td>' . esc_html(ak_kirim_label($o)) . '</td><td><div class="ak-pesanan__aksi">' . ($o->get_status() === 'completed' ? ak_tombol_refund($o) : '') . '</div></td></tr>';
-    if ($riwayat) $riwayat = '<details class="ak-riwayat"><summary>Riwayat: selesai, dibatalkan, dan refund (100 terakhir)</summary><div data-hal="riwayat" data-satuan="pesanan"><div class="ak-panel__tabel"><table><tbody>' . $riwayat . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div></div></details>';
+    foreach (wc_get_orders(['status' => ['completed', 'cancelled', 'refunded'], 'limit' => 500, 'type' => 'shop_order', 'orderby' => 'date', 'order' => 'DESC']) as $o)
+        $riwayat .= '<tr' . ak_data_pesanan($o) . '><td>#' . $o->get_id() . ' ' . esc_html($o->get_formatted_billing_full_name()) . '</td><td>' . esc_html(ak_uang($o->get_total())) . '</td><td>' . esc_html(ak_kirim_label($o)) . '</td><td><div class="ak-pesanan__aksi">' . ($o->get_status() === 'completed' ? ak_tombol_refund($o) : '') . '</div></td></tr>';
+    if ($riwayat) $riwayat = '<details class="ak-riwayat"><summary>Riwayat: selesai, dibatalkan, dan refund (500 terakhir)</summary><div data-hal="riwayat" data-satuan="pesanan">' . ak_saringan('riwayat') . '<div class="ak-panel__tabel"><table><tbody>' . $riwayat . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div><p class="ak-panel__kosong" hidden>Tidak ada pesanan yang cocok.</p></div></details>';
     return '<section id="pesanan" class="ak-panel__kartu"><h3>Pesanan berjalan</h3><p class="ak-panel__bantu">Cocokkan bukti dengan mutasi rekening sebelum menekan <b>Terima bayar</b>. Pesanan tanpa bukti batal otomatis setelah ' . AK_BATAS_JAM . ' jam.</p>'
-        . ($baris ? '<div data-hal="pesanan" data-satuan="pesanan"><div class="ak-panel__tabel"><table><thead><tr><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' . $baris . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div></div>' : '<p>Belum ada pesanan berjalan.</p>')
+        . ($baris ? '<div data-hal="pesanan" data-satuan="pesanan">' . ak_saringan('pesanan') . '<div class="ak-panel__tabel"><table><thead><tr><th>Pesanan</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>' . $baris . '</tbody></table></div><div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar pesanan"></nav></div><p class="ak-panel__kosong" hidden>Tidak ada pesanan yang cocok.</p></div>' : '<p>Belum ada pesanan berjalan.</p>')
         . $riwayat
         . '</section>';
 });

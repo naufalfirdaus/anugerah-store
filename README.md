@@ -70,6 +70,13 @@ Belanja di atas Rp300.000 mendapat potongan ongkir (bawaan paling banyak Rp30.00
 ## Analytics
 wp-admin > Analytics diisi langsung setiap pesanan berubah, dan hanya menghitung pesanan yang sudah dibayar.
 
+## Fitur operasional, pembeli, dan konten
+- Pesanan: cari dan saring menurut status dan tanggal. Paket yang dikirim dianggap sampai setelah 7 hari.
+- Riwayat stok (menu Produk) dan penambahan staf pengelola (menu Pengaturan, khusus admin).
+- Pembeli: pengingat 3 jam sebelum batas bayar, batal sendiri, pengajuan retur, harga grosir, bungkus kado, dan kabar stok tersedia.
+- Menu Konten: banner beranda dan renungan tulisan sendiri. Ringkasan memuat produk yang dilihat dibanding terjual (tanpa cookie).
+- Harga grosir, biaya kado, batas hari, dan batas retur diatur di menu Pengaturan.
+
 ## Catatan
 Renungan Harian mengambil teks ayat dari AYT (Alkitab Yang Terbuka, Yayasan Lembaga SABDA) lewat https://api.ayt.co.
 Situs hanya menyimpan daftar referensi (`AYAT_HARIAN` di `build.py`); tidak ada teks buatan sendiri.

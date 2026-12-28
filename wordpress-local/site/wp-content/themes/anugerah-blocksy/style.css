@@ -658,3 +658,20 @@ a.ak-kpi:hover { border-color: #C9962C; }
   .woocommerce-cart-form table.shop_table tr.cart_item td.product-name { flex: 1 1 0; min-width: 0; padding-right: 0; }
   .woocommerce-cart-form table.shop_table tr.cart_item td.product-name > div { gap: 8px !important; }
 }
+
+/* Saringan pesanan, riwayat stok, layanan pembeli */
+.ak-saring { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.ak-saring .ak-panel__cari { flex: 1 1 240px; margin: 0; }
+.ak-saring select, .ak-saring input[type="date"] { height: 40px; padding: 0 8px; border: 1px solid #ccc; }
+.ak-saring label { font-size: 13px; color: #666; }
+.ak-naik { color: #1f6b45; } .ak-turun { color: #a32e22; }
+.ak-kado-info { color: #8E6B17 !important; font-weight: 700; }
+.ak-bayar__batal { padding: 10px 16px; border: 1px solid #d9a3a0; background: #fff; color: #a32e22; font-weight: 700; cursor: pointer; justify-self: start; }
+.ak-bayar__form textarea { width: 100%; }
+.ak-kabari { display: grid; gap: 8px; margin: 16px 0; max-width: 420px; }
+.ak-grosir { padding: 10px 14px; background: #fdf6e6; font-size: 14px; }
+.ak-kado { margin-top: 18px; }
+.ak-ren__isi { text-align: left; max-width: 640px; margin: 0 auto; }
+.ak-saring select { width: auto !important; flex: 0 0 210px; }
+.ak-saring label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.ak-saring input[type="date"] { width: auto; }

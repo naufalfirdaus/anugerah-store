@@ -279,6 +279,7 @@ add_shortcode('ak_panel_pengelola', function () {
     return '<div class="ak-panel"><div class="ak-panel__kepala"><div><h2>Dashboard Toko</h2><p>Halo, <strong>' . esc_html($u->display_name) . '</strong>. Pantau penjualan, urus pesanan, dan kelola produk.</p></div></div>' . $notif . ak_tab_nav()
         . '<div class="ak-tab" data-tab="ringkasan">' . apply_filters('ak_panel_ringkasan', '') . '</div>'
         . '<div class="ak-tab" data-tab="pesanan">' . apply_filters('ak_panel_pesanan', '') . '</div>'
+        . '<div class="ak-tab" data-tab="konten">' . apply_filters('ak_panel_konten', '') . '</div>'
         . '<div class="ak-tab" data-tab="pengaturan">' . apply_filters('ak_panel_pengaturan', '') . '</div>'
         . '<div class="ak-tab" data-tab="produk"><div class="ak-panel__ringkas"><span><b>' . $total . '</b> produk</span><span class="is-tipis"><b>' . $tipis . '</b> menipis</span><span class="is-habis"><b>' . $habis . '</b> habis</span></div>' . $kartu_ubah
         . '<section id="tambah-produk" class="ak-panel__kartu ak-panel__kartu--tambah"><h3>Tambah produk baru</h3>'
@@ -297,7 +298,7 @@ add_shortcode('ak_panel_pengelola', function () {
         . '<input type="search" class="ak-panel__cari" placeholder="Cari produk, SKU, atau kategori..." aria-label="Cari produk">'
         . '<div class="ak-panel__tabel"><table><thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead><tbody>' . $baris . '</tbody></table></div>'
         . '<p class="ak-panel__kosong" hidden>Tidak ada produk yang cocok.</p>'
-        . '<div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar produk"></nav></div></section>'
+        . '<div class="ak-panel__hal"><span class="ak-panel__info" aria-live="polite"></span><nav aria-label="Halaman daftar produk"></nav></div></section>' . apply_filters('ak_panel_stoklog', '')
         . '</div></div>' . ak_tab_js()
         . '<script>(function(){
 // setiap bagian ber-data-hal punya pagination sendiri, 10 baris per halaman
@@ -312,7 +313,8 @@ for(var i=0;i<semua.length;i++)if(semua[i].classList.contains("is-sorot"))hal=Ma
 function tombol(teks,ke,mati,aktif){var b=document.createElement("button");b.type="button";b.textContent=teks;b.disabled=mati;if(aktif){b.className="is-aktif";b.setAttribute("aria-current","page");}b.addEventListener("click",function(){hal=ke;gambar();});nav.appendChild(b);}
 function gambar(){
 var q=cari?cari.value.toLowerCase().trim():"";
-var cocok=semua.filter(function(r){return !q||r.dataset.cari.indexOf(q)>-1;});
+var st=w.querySelector(".ak-saring__status"),d1=w.querySelector(".ak-saring__dari"),d2=w.querySelector(".ak-saring__ke");
+var cocok=semua.filter(function(r){return (!q||(r.dataset.cari||"").indexOf(q)>-1)&&(!st||!st.value||r.dataset.status.indexOf(st.value)===0)&&(!d1||!d1.value||r.dataset.tgl>=d1.value)&&(!d2||!d2.value||r.dataset.tgl<=d2.value);});
 var jml=Math.max(1,Math.ceil(cocok.length/PER));hal=Math.min(Math.max(1,hal),jml);
 var awal=(hal-1)*PER,tampil=cocok.slice(awal,awal+PER);
 semua.forEach(function(r){r.style.display=tampil.indexOf(r)>-1?"":"none";});
@@ -323,6 +325,9 @@ if(jml>1){tombol("Sebelumnya",hal-1,hal===1,false);for(var n=1;n<=jml;n++)tombol
 sessionStorage.setItem("akHal_"+kunci,hal);if(cari)sessionStorage.setItem("akCari_"+kunci,cari.value);
 }
 if(cari)cari.addEventListener("input",function(){hal=1;gambar();});
+var sel=w.querySelector(".ak-saring__status");
+if(sel){var ada={};semua.forEach(function(r){var s=(r.dataset.status||"").split(",")[0];if(s&&!ada[s]){ada[s]=1;var o=document.createElement("option");o.value=o.textContent=s;sel.appendChild(o);}});}
+w.querySelectorAll(".ak-saring select,.ak-saring input[type=date]").forEach(function(e){e.addEventListener("change",function(){hal=1;gambar();});});
 gambar();
 });
 })();</script>'
